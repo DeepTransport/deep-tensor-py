@@ -60,7 +60,7 @@ class TargetFunc(object):
     def _func_vectorised(self, xs: Tensor) -> Tensor:
         if self._is_vectorised:
             return self._user_func(xs)
-        return torch.tensor([self._user_func(x) for x in xs], device=xs.device)
+        return torch.tensor([self._user_func(x) for x in xs], device=xs.device, dtype=xs.dtype)
     
     def _grad_func_vectorised(self, xs: Tensor) -> Tuple[Tensor, Tensor]:
         
@@ -72,7 +72,7 @@ class TargetFunc(object):
             return self._user_grad_func(xs)
         
         num_xs = xs.shape[0]
-        neglogfxs = torch.zeros((num_xs,), device=xs.device)
+        neglogfxs = xs.new_zeros((num_xs,))
         grad_neglogfxs = torch.zeros_like(xs)
         for i, x in enumerate(xs):
             neglogfxs[i], grad_neglogfxs[i] = self._user_grad_func(x)

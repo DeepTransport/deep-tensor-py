@@ -8,7 +8,6 @@ DIRT(
     bridge: Bridge | None = None,
     subspace: Subspace | None = None,
     options: DIRTOptions | None = None,
-    device: torch.device = torch.get_default_device(),
 )
 ```
 
@@ -40,17 +39,21 @@ Deep (squared) inverse Rosenblatt transport.
 
 :   Options which control the DIRT construction process.
 
-<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device]{.parameter-annotation} [ = ]{.parameter-default-sep} [torch.get_default_device()]{.parameter-default}</code>
-
-:   The device to carry out computations on.
-
 ## Attributes {.doc-section .doc-section-attributes}
 
-<code>[**dim**]{.parameter-name} [:]{.parameter-annotation-sep} []{.parameter-annotation}</code>
+<code>[**dim**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
 :   The dimension of the target density.
 
-<code>[**reference**]{.parameter-name} [:]{.parameter-annotation-sep} []{.parameter-annotation}</code>
+<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device]{.parameter-annotation}</code>
+
+:   The device on which the DIRT is stored (this is the device of  the basis of `ftt`).
+
+<code>[**dtype**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.dtype]{.parameter-annotation}</code>
+
+:   The floating point type of the DIRT (this is the dtype of the  basis of `ftt`).
+
+<code>[**reference**]{.parameter-name} [:]{.parameter-annotation-sep} [Reference]{.parameter-annotation}</code>
 
 :   The reference density.
 
@@ -89,6 +92,22 @@ Deep (squared) inverse Rosenblatt transport.
 <code>[**dhell_ratios_red**]{.parameter-name} [:]{.parameter-annotation-sep} [List]{.parameter-annotation}</code>
 
 :   Importance sampling estimates of the Hellinger distances  between each reduced ratio function and its SIRT approximation.
+
+## Notes {.doc-section .doc-section-notes}
+
+The device and dtype of the DIRT are determined by the basis used 
+to construct `ftt`. For example, to construct a DIRT in double 
+precision on a GPU, use
+```python
+basis = dt.Lagrange1(num_elems=30, device="cuda", dtype=torch.float64)
+ftt = dt.FTT(basis)
+```
+Any tensors held by the preconditioner should be on the same 
+device, and have the same dtype. If a reduced subspace is provided, 
+it will be converted to the device and dtype of the DIRT 
+automatically. The target function will be evaluated at samples 
+with this device and dtype. Tensors passed to the methods of the 
+DIRT are converted to its device and dtype.
 
 ## Methods
 

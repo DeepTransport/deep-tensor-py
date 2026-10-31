@@ -82,7 +82,7 @@ class pCNKernel(Kernel):
         return
     
     def _propose(self) -> Tensor:
-        xis = torch.randn((self._num_chains, self._dim))
+        xis = torch.randn_like(self._rs)
         rs_prop = self._b * self._rs + self._a * xis
         return rs_prop
     

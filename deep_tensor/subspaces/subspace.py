@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import abc 
-from typing import Callable, Tuple
+from typing import Callable, Dict, Tuple
 
 import torch
 from torch import Tensor 
@@ -17,7 +17,6 @@ class Subspace(abc.ABC):
     _num_comp: int
     _num_eval: int
     _num_eval_grad: int
-    _device: torch.device
 
     @property 
     @abc.abstractmethod 
@@ -36,19 +35,35 @@ class Subspace(abc.ABC):
     def _dim_comp(self) -> int:
         return self._basis_comp.shape[1]
     
+    @property
+    def _factory_kwargs(self) -> Dict:
+        return {"device": self._basis_red.device, "dtype": self._basis_red.dtype}
+    
+    def _to(self, device: torch.device, dtype: torch.dtype) -> None:
+        """Moves the tensors associated with the subspace to a given 
+        device and dtype (in place).
+        """
+        tensors = ("_basis_red", "_basis_comp", "_P_red", "_P_comp", "_vs_comp", "_xs_comp")
+        for name in tensors:
+            if isinstance(T := getattr(self, name, None), Tensor):
+                setattr(self, name, T.to(device=device, dtype=dtype))
+        return
+    
     def _compute_basis_comp(self, basis_red: Tensor) -> Tensor:
         """Given a basis for the reduced subspace, computes a basis for 
         the complement subspace.
         """
-        P_comp = torch.eye(basis_red.shape[0]) - basis_red @ basis_red.T
+        dim = basis_red.shape[0]
+        eye = torch.eye(dim, device=basis_red.device, dtype=basis_red.dtype)
+        P_comp = eye - basis_red @ basis_red.T
         _, eigvecs = torch.linalg.eigh(P_comp)
-        basis_comp = eigvecs[:, self._dim_red:]
+        basis_comp = eigvecs[:, basis_red.shape[1]:]
         return basis_comp
     
     def _compute_samples_comp(self, num_comp: int) -> None:
         """Computes a (fixed) set of samples in the complement subspace."""
         shape_vs_comp = (num_comp, self._dim_comp)
-        self._vs_comp = torch.randn(shape_vs_comp, device=self._device)
+        self._vs_comp = torch.randn(shape_vs_comp, **self._factory_kwargs)
         self._xs_comp = self._eval_coef2comp(self._vs_comp)
         return
     
@@ -57,7 +72,7 @@ class Subspace(abc.ABC):
         the appropriate dimension.
         """
         shape_comp = (num_samples, self._dim_comp)
-        vs_comp = torch.randn(shape_comp, device=self._device)
+        vs_comp = torch.randn(shape_comp, **self._factory_kwargs)
         xs_comp = self._eval_coef2comp(vs_comp)
         return xs_comp
 

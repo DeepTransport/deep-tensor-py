@@ -15,8 +15,7 @@ class Recurr(Spectral, abc.ABC):
         a: Tensor,
         b: Tensor,
         c: Tensor,
-        norm: Tensor,
-        device: torch.device
+        norm: Tensor
     ):
         """Class for spectral polynomials for which the three-term 
         recurrence relation is known. This relation takes the form
@@ -50,8 +49,7 @@ class Recurr(Spectral, abc.ABC):
         self._c = c
         self._norm = norm
         self._nodes, self._weights = self._compute_nodes_weights(a, b, c)
-        self._device = device
-        self.__post_init__(device)
+        self.__post_init__()
         return
 
     @staticmethod
@@ -99,7 +97,7 @@ class Recurr(Spectral, abc.ABC):
 
         self._check_in_domain(ls)
         
-        ps = torch.zeros((ls.numel(), self._order+1), device=self._device)
+        ps = ls.new_zeros((ls.numel(), self._order+1))
         ps[:, 0] = 1.0
         if self._order == 0:
             return ps
@@ -116,7 +114,7 @@ class Recurr(Spectral, abc.ABC):
 
         self._check_in_domain(ls)
         
-        dpdls = torch.zeros((ls.numel(), self._order+1), device=self._device)
+        dpdls = ls.new_zeros((ls.numel(), self._order+1))
         if self._order == 0:
             return dpdls
         

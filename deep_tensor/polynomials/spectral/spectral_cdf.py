@@ -11,9 +11,15 @@ from ...tools import check_finite
 class SpectralCDF(CDF1D, abc.ABC):
     _node2basis: Tensor
 
-    def __init__(self, error_tol: float, device: torch.device):
+    def __init__(
+        self, 
+        error_tol: float, 
+        device: torch.device, 
+        dtype: torch.dtype
+    ):
         CDF1D.__init__(self, error_tol)
         self._device = device
+        self._dtype = dtype
         n_sampling_nodes = 2 * self._cardinality
         self._sampling_nodes = self._grid_measure(n_sampling_nodes)
         self._cdf_basis2node = self._eval_int_basis(self._sampling_nodes)

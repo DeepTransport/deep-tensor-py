@@ -31,7 +31,7 @@ class AffineMapping(Preconditioner):
         reference: GaussianReference | None = None
     ):
         if b is None:
-            b = torch.zeros((A.shape[0],), device=A.device)
+            b = A.new_zeros((A.shape[0],))
         if reference is None:
             reference = GaussianReference()
         self._A = A
@@ -52,14 +52,14 @@ class AffineMapping(Preconditioner):
         self._check_shape(us)
         xs = self._b + us @ self._A.T
         neglogdet = -self._A.slogdet().logabsdet.item()
-        neglogdets = torch.full((us.shape[0],), neglogdet, device=us.device)
+        neglogdets = us.new_full((us.shape[0],), neglogdet)
         return xs, neglogdets
     
     def Q_inv(self, xs: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor]:
         self._check_shape(xs)
         us = (xs - self._b) @ self._A_inv.T
         neglogdet = -self._A_inv.slogdet().logabsdet.item()
-        neglogdets = torch.full((xs.shape[0],), neglogdet, device=xs.device)
+        neglogdets = xs.new_full((xs.shape[0],), neglogdet)
         return us, neglogdets
 
     def grad_Q(self, us: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor, Tensor]:

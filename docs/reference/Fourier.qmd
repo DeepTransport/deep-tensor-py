@@ -1,7 +1,12 @@
 # Fourier { #deep_tensor.Fourier }
 
 ```python
-Fourier(order: int, device: torch.device = torch.get_default_device())
+Fourier(
+    order: int,
+    *,
+    device: torch.device | str | None = None,
+    dtype: torch.dtype | None = None,
+)
 ```
 
 Fourier polynomials.
@@ -11,6 +16,14 @@ Fourier polynomials.
 <code>[**order**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
 :   The number of sine functions the basis is composed of. The  total number of basis functions, $n$, is equal to `2*order+2`.
+
+<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device \| str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The device on which to store the basis. If not specified, the  current PyTorch default device is used.
+
+<code>[**dtype**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.dtype \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The floating point type of the basis. If not specified, the  current PyTorch default dtype is used.
 
 ## Notes {.doc-section .doc-section-notes}
 

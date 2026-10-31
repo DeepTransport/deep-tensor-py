@@ -10,6 +10,7 @@ from examples.sir import SIRCompartmentModel
 
 torch.manual_seed(0)
 torch.set_default_device("cuda" if torch.cuda.is_available() else "cpu")
+torch.set_default_dtype(torch.float64)
 
 
 def build_adjacency_matrix(K: int) -> torch.Tensor:

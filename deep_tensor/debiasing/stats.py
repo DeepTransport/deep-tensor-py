@@ -64,7 +64,7 @@ def estimate_iact(xs: Tensor) -> Tensor:
 
     """
 
-    taus = torch.zeros(xs.shape[1], device=xs.device)
+    taus = xs.new_zeros(xs.shape[1])
 
     for i, x_i in enumerate(xs.T):
         

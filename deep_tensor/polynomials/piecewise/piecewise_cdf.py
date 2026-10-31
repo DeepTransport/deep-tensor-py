@@ -12,8 +12,14 @@ class PiecewiseCDF(CDF1D, abc.ABC):
     _grid: Tensor
     _num_elems: int
 
-    def __init__(self, error_tol: float, device: torch.device):
+    def __init__(
+        self, 
+        error_tol: float, 
+        device: torch.device, 
+        dtype: torch.dtype
+    ):
         self._device = device
+        self._dtype = dtype
         CDF1D.__init__(self, error_tol)
         return
     

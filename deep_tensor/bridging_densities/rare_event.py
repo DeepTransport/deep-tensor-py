@@ -492,17 +492,14 @@ class SigmoidSmoothing(SmoothedIndicator):
     
     def _neglogsmoothind(self, gamma: float, Fs: Tensor) -> Tensor:
         lsfs = self._target_func._threshold - Fs  # type: ignore
-        neglogsigmoids = torch.log1p(torch.exp(gamma * lsfs))
+        # softplus avoids overflow of exp(gamma * lsfs) for large gamma
+        neglogsigmoids = torch.nn.functional.softplus(gamma * lsfs)
         return neglogsigmoids
-    
+
     def _grad_neglogsmoothind(self, gamma: float, Fs: Tensor) -> Tuple[Tensor, Tensor]:
-        neglogsigmoids = self._neglogsmoothind(gamma, Fs)
-        negloggrads = (
-            - torch.tensor(gamma, device=Fs.device).log()
-            - gamma * (self._target_func._threshold - Fs)
-            + 2.0 * neglogsigmoids
-        )
-        grad_neglogsigmoids = -torch.exp(-negloggrads+neglogsigmoids)
+        lsfs = self._target_func._threshold - Fs  # type: ignore
+        neglogsigmoids = torch.nn.functional.softplus(gamma * lsfs)
+        grad_neglogsigmoids = -gamma * torch.sigmoid(gamma * lsfs)
         return neglogsigmoids, grad_neglogsigmoids
     
 
@@ -564,7 +561,7 @@ class GaussianSmoothing(SmoothedIndicator):
         lsfs = self._target_func._threshold - Fs
         neglogpdfs = (
             lsfs**2 * gamma**2 
-            + 0.5*torch.log(torch.pi / (torch.tensor(gamma, device=Fs.device)**2))
+            + 0.5*torch.log(torch.pi / (torch.tensor(gamma, device=Fs.device, dtype=Fs.dtype)**2))
         )
         neglogcdfs = self._neglogsmoothind(gamma, Fs)
         grad_neglogcdfs = -torch.exp(neglogcdfs - neglogpdfs)

@@ -22,13 +22,15 @@ class MarkovChain(object):
         num_steps: int, 
         num_chains: int,
         dim: int, 
-        device: torch.device
+        device: torch.device,
+        dtype: torch.dtype
     ):
-        self._xs = torch.zeros((num_chains, num_steps, dim), device=device)
-        self._potentials = torch.zeros((num_chains, num_steps), device=device)
+        factory_kwargs = {"device": device, "dtype": dtype}
+        self._xs = torch.zeros((num_chains, num_steps, dim), **factory_kwargs)
+        self._potentials = torch.zeros((num_chains, num_steps), **factory_kwargs)
         self._n = num_steps
         self._num_steps = 0
-        self._num_acceptances = torch.zeros((num_chains,), device=device)
+        self._num_acceptances = torch.zeros((num_chains,), **factory_kwargs)
         return
     
     @property
@@ -152,7 +154,6 @@ class MCMC(object):
         """
         
         self._r0s: Tensor = torch.atleast_2d(r0s)
-        self._device = self._r0s.device
         self._num_chains = self._r0s.shape[0]
         self._num_steps = num_steps
         self._num_warmup = num_warmup
@@ -166,7 +167,8 @@ class MCMC(object):
             self._num_steps, 
             self._num_chains, 
             self._kernel._dim, 
-            device=self._device
+            device=self._r0s.device,
+            dtype=self._r0s.dtype
         )
         
         for _ in range(self._num_steps):

@@ -10,12 +10,12 @@ from torch import Tensor
 from .directions import Direction
 from .eftt_options import EFTTOptions
 from .tt import Grid, TT
-from ..constants import EPS
 from ..domains import Domain
 from ..interpolation import deim, maxvol
 from ..linalg import batch_mul, n_mode_prod, tsvd
 from ..polynomials import Basis1D, Spectral
 from ..references import Reference
+from ..tools import check_precision, eps
 from ..tools.printing import als_info
 
 
@@ -64,6 +64,10 @@ class FTT():
     num_error_samples:
         The number of samples to use to estimate the $L^{2}$ error of 
         the FTT during its construction.
+
+    Notes
+    -----
+    The FTT uses the same device and dtype as `basis`.
     
     """
 
@@ -71,17 +75,25 @@ class FTT():
         self, 
         basis: Basis1D, 
         tt: TT | None = None,
-        num_error_samples: int = 1000,
-        device: torch.device = torch.get_default_device()
+        num_error_samples: int = 1000
     ):
-        self._tt = TT(device=device) if tt is None else tt
+        self._tt = TT() if tt is None else tt
         self._basis = basis
         self._num_error_samples = num_error_samples
-        self._device = device
         self._l2_error = None
         self._cores = {}
         return
     
+    @property
+    def device(self) -> torch.device:
+        """The device on which the FTT is stored."""
+        return self._basis.device
+    
+    @property
+    def dtype(self) -> torch.dtype:
+        """The floating point type of the FTT."""
+        return self._basis.dtype
+
     @property
     def _direction(self) -> Direction:
         return self._tt._direction
@@ -179,7 +191,7 @@ class FTT():
 
     def _initialise_l2_error_samples(self) -> None:
         sample_size = (self._num_error_samples, self._dim)
-        rs_unif = torch.rand(sample_size, device=self._device)
+        rs_unif = torch.rand(sample_size, **self._basis._factory_kwargs)
         self._ls_error = 2.0 * rs_unif - 1.0
         self._fls_error = self._target_func(self._ls_error)
         return    
@@ -293,6 +305,7 @@ class FTT():
         formed from the collocation points.
         """
         
+        check_precision(self.dtype)
         self._tt.initialise(self._target_func, grid)
         if self._l2_error_samples:
             self._initialise_l2_error_samples()
@@ -351,12 +364,12 @@ class FTT():
     
     def _clone(self) -> FTT:
 
-        tt = TT(self._tt._options, device=self._device)
+        tt = TT(self._tt._options)
         tt._cores = {k: self._tt._cores[k].clone() for k in self._tt._cores}
         tt._index_sets = {k: self._tt._index_sets[k].clone() for k in self._tt._index_sets}
         tt._direction = self._tt._direction
 
-        ftt = FTT(self._basis, tt, self._num_error_samples, self._device)
+        ftt = FTT(self._basis, tt, self._num_error_samples)
         return ftt
 
 
@@ -373,6 +386,10 @@ class EFTT(FTT):
         A set of tuning parameters used during the construction of the 
         EFTT.
 
+    Notes
+    -----
+    The EFTT uses the same device and dtype as `basis`.
+
     Attributes
     ----------
     num_eval:
@@ -385,12 +402,11 @@ class EFTT(FTT):
         self, 
         basis: Basis1D,
         tt: TT,
-        options: EFTTOptions | None = None,
-        device: torch.device = torch.get_default_device()
+        options: EFTTOptions | None = None
     ):
         if options is None:
             options = EFTTOptions()
-        FTT.__init__(self, basis, tt, options.num_error_samples, device=device)
+        FTT.__init__(self, basis, tt, options.num_error_samples)
         self._options = options
         self._num_eval_fibres = 0
         self._tucker_inds: Dict[int, Tensor] = {}
@@ -411,7 +427,7 @@ class EFTT(FTT):
         basis for each coordinate.
         """
         basis_dims = [self._factors[k].shape[1] for k in range(self._dim)]
-        return torch.tensor(basis_dims, device=self._device)
+        return torch.tensor(basis_dims)
     
     def _compute_fibre_submatrix_random(
         self, 
@@ -424,10 +440,10 @@ class EFTT(FTT):
         sample_size = (self._options.num_snapshots, self._dim)
 
         if reference is not None:
-            point_samples = reference.random(*sample_size)
+            point_samples = reference.random(*sample_size, **self._basis._factory_kwargs)
             point_samples = reference._domain._approx2local(point_samples)[0]
         else:
-            point_samples = 2.0 * torch.rand(sample_size, device=self._device) - 1.0
+            point_samples = 2.0 * torch.rand(sample_size, **self._basis._factory_kwargs) - 1.0
 
         point_samples = point_samples.repeat((n_k, 1))
         point_samples[:, k] = grid._points[k].repeat_interleave(self._options.num_snapshots)
@@ -450,7 +466,7 @@ class EFTT(FTT):
         """
         diffs = (new_inds[:, None, :] - inds_eval[None, ...]).abs().sum(dim=2)
         inds_prev = diffs.argmin(dim=1)
-        mask = diffs.min(dim=1).values < EPS
+        mask = diffs.min(dim=1).values == 0
         mask_vals = vals_eval[inds_prev[mask]]
         return mask, mask_vals
     
@@ -504,7 +520,7 @@ class EFTT(FTT):
         inds_eval = inds.clone()
         vals_eval = vals.clone()
 
-        max_abs_func = torch.tensor(0.0)
+        max_abs_func = torch.zeros((), **self._basis._factory_kwargs)
 
         for _ in range(1, self._options.max_fibres):
 
@@ -529,7 +545,7 @@ class EFTT(FTT):
 
             # Form intersection submatrix (avoiding the evaluation 
             # of function values that were previously computed)
-            B_int = torch.zeros(inds_int.shape[0])
+            B_int = torch.zeros(inds_int.shape[0], **self._basis._factory_kwargs)
             B_int[mask] = mask_vals
             if (~mask).any():
                 B_int[~mask] = self._target_func(points_int[~mask])
@@ -553,7 +569,7 @@ class EFTT(FTT):
             # (also done in implementation by Strossner et al.).
             # This occurs for functions where the fibre matrices 
             # are exactly low rank.
-            if linalg.cond(B_int) > 1.0 / EPS:
+            if linalg.cond(B_int) > 1.0 / eps(B_int):
                 break
 
             # Note: Strossner et al. just take the maximum residual, 
@@ -574,7 +590,7 @@ class EFTT(FTT):
         num_inds = inds.shape[0]
 
         fibre_inds = inds.repeat(n_k, 1)
-        ii = torch.arange(n_k, device=self._device)
+        ii = torch.arange(n_k, device=self.device)
         fibre_inds[:, k] = ii.repeat_interleave(num_inds, dim=0)
         fibre_points = grid._indices2points(fibre_inds)
 
@@ -582,7 +598,7 @@ class EFTT(FTT):
             fibre_inds, inds_eval, vals_eval
         )
 
-        fibre_matrix = torch.zeros((n_k*num_inds,))
+        fibre_matrix = torch.zeros((n_k*num_inds,), **self._basis._factory_kwargs)
         fibre_matrix[mask] = mask_vals
         fibre_matrix[~mask] = self._target_func(fibre_points[~mask])
         fibre_matrix = fibre_matrix.reshape(n_k, num_inds)
@@ -688,6 +704,6 @@ class EFTT(FTT):
         # the indices corresponding to the DEIM projection onto the 
         # reduced bases in each dimension can change. Instead we start 
         # from scratch.
-        tt = TT(self._tt._options, device=self._device)
-        ftt = EFTT(self._basis, tt, self._options, device=self._device)
+        tt = TT(self._tt._options)
+        ftt = EFTT(self._basis, tt, self._options)
         return ftt

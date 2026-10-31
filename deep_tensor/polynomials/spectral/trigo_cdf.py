@@ -9,12 +9,17 @@ from .spectral_cdf import SpectralCDF
 
 class TrigoCDF(SpectralCDF, abc.ABC):
 
-    def __init__(self, error_tol: float, device: torch.device):
-        SpectralCDF.__init__(self, error_tol=error_tol, device=device)
+    def __init__(
+        self, 
+        error_tol: float, 
+        device: torch.device, 
+        dtype: torch.dtype
+    ):
+        SpectralCDF.__init__(self, error_tol, device=device, dtype=dtype)
         return
     
     def _grid_measure(self, n: int) -> Tensor:
-        return torch.linspace(-torch.pi, 0.0, n, device=self._device)
+        return torch.linspace(-torch.pi, 0.0, n, **self._factory_kwargs)
     
     def _eval_int_deriv(self, ps: Tensor, ls: Tensor) -> Tensor:
         thetas = Spectral._l2theta(ls)

@@ -5,7 +5,7 @@ import torch
 from torch import Tensor
 
 from .symmetric_reference import SymmetricReference
-from ..constants import EPS
+from ..tools import eps
 
 
 class GaussianReference(SymmetricReference):
@@ -31,7 +31,7 @@ class GaussianReference(SymmetricReference):
         return ps, grad_ps
     
     def _invert_unit_cdf(self, zs: Tensor) -> Tensor:
-        zs = zs.clamp(EPS, 1.0-EPS)
+        zs = zs.clamp(eps(zs), 1.0-eps(zs))
         us = 2.0 ** 0.5 * torch.erfinv(2.0*zs-1.0)
         return us
 

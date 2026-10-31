@@ -150,8 +150,11 @@ class SymmetricReference(Reference, abc.ABC):
         """
         
         if self._is_truncated:
-            left = torch.tensor(self._domain._left)
-            right = torch.tensor(self._domain._right)
+            # These are stored as Python floats, so are always computed 
+            # in double precision (on the CPU)
+            factory_kwargs = {"dtype": torch.float64, "device": "cpu"}
+            left = torch.tensor(self._domain._left, **factory_kwargs)
+            right = torch.tensor(self._domain._right, **factory_kwargs)
             self._cdf_left = self._eval_unit_cdf(left)[0].item()
             self._cdf_right = self._eval_unit_cdf(right)[0].item()
         else:

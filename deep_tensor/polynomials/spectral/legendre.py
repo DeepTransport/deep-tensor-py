@@ -4,6 +4,7 @@ import torch
 from torch import Tensor
 
 from .recurr import Recurr
+from ...tools import resolve_factory_kwargs
 
 
 class Legendre(Recurr):
@@ -13,6 +14,12 @@ class Legendre(Recurr):
     ----------
     order:
         The maximum order of the polynomials, $n$.
+    device:
+        The device on which to store the basis. If not specified, the 
+        current PyTorch default device is used.
+    dtype:
+        The floating point type of the basis. If not specified, the 
+        current PyTorch default dtype is used.
 
     Notes
     -----
@@ -44,27 +51,29 @@ class Legendre(Recurr):
     def __init__(
         self, 
         order: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
-        self._device = device
-        n = torch.arange(order+1, device=self._device)
+        self._device, self._dtype = resolve_factory_kwargs(device, dtype)
+        n = torch.arange(order+1, **self._factory_kwargs)
         a = (2*n + 1) / (n + 1)
         b = torch.zeros_like(n)
         c = n / (n + 1)
         norm = torch.sqrt(2*n + 1)
-        Recurr.__init__(self, order, a, b, c, norm, self._device)
+        Recurr.__init__(self, order, a, b, c, norm)
         return
 
     @property
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     @property
     def _constant_weight(self) -> bool:
         return True
     
     def _sample_measure(self, n: int) -> Tensor:
-        return 2.0 * torch.rand(n, device=self._device) - 1.0
+        return 2.0 * torch.rand(n, **self._factory_kwargs) - 1.0
 
     def _eval_measure(self, ls: Tensor) -> Tensor:
         return torch.full_like(ls, 0.5)

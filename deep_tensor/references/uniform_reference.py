@@ -40,7 +40,7 @@ class UniformReference(Reference):
     
     def eval_potential(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
         self._check_samples_in_domain(rs)
-        neglogprs = torch.zeros((rs.shape[0],), device=rs.device)
+        neglogprs = rs.new_zeros((rs.shape[0],))
         grad_neglogprs = torch.zeros_like(rs)
         return neglogprs, grad_neglogprs
     

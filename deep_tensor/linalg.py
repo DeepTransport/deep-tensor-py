@@ -51,9 +51,10 @@ def cartesian_prod(*arrs: Tensor) -> Tensor:
 
     prod = matrices[0]
     for matrix in matrices[1:]:
-        prod = torch.tensor([[*row_p, *row_m] 
-                             for row_p in prod 
-                             for row_m in matrix])
+        prod = torch.hstack((
+            prod.repeat_interleave(matrix.shape[0], dim=0),
+            matrix.repeat(prod.shape[0], 1)
+        ))
     return prod
 
 

@@ -32,7 +32,7 @@ class Lagrange1CDF(PiecewiseCDF):
             
         """
 
-        PiecewiseCDF.__init__(self, error_tol=error_tol, device=poly._device)
+        PiecewiseCDF.__init__(self, error_tol, device=poly.device, dtype=poly.dtype)
         
         self._poly = poly
         self._grid = self._poly._grid
@@ -41,7 +41,7 @@ class Lagrange1CDF(PiecewiseCDF):
 
         dl = 0.5 * self._elem_size
         num_nodes = 2 * self._num_elems + 1
-        self._nodes = torch.linspace(-1.0, 1.0, num_nodes, device=self._device)
+        self._nodes = torch.linspace(-1.0, 1.0, num_nodes, **self._factory_kwargs)
 
         self._node2elem = self._build_node2elem(num_nodes, self._num_elems)
         self._V_inv = self._build_V_inv(dl)
@@ -54,13 +54,13 @@ class Lagrange1CDF(PiecewiseCDF):
     
     @property 
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     def _build_node2elem(self, num_nodes: int, num_elems: int) -> Tensor:
         ii = torch.arange(3*num_elems, device=self._device)
         jj = [[2*i, 2*i+1, 2*i+2] for i in range(num_elems)]
         jj = torch.tensor(jj, device=self._device).flatten()
-        node2elem = torch.zeros((3*num_elems, num_nodes), device=self._device)
+        node2elem = torch.zeros((3*num_elems, num_nodes), **self._factory_kwargs)
         node2elem[ii, jj] = 1.0
         return node2elem
     
@@ -75,7 +75,7 @@ class Lagrange1CDF(PiecewiseCDF):
             [1.0, 0.0, 0.0], 
             [-1.5/dl, 2.0/dl, -0.5/dl], 
             [0.5/(dl**2), -1.0/(dl**2), 0.5/(dl**2)]
-        ], device=self._device)
+        ], **self._factory_kwargs)
         return V_inv
 
     def _pdf2cdf(self, ps: Tensor) -> CDFDataLagrange1:
@@ -94,12 +94,12 @@ class Lagrange1CDF(PiecewiseCDF):
             self._elem_size, 
             (self._elem_size ** 2) / 2.0, 
             (self._elem_size ** 3) / 3.0
-        ], device=self._device)
+        ], **self._factory_kwargs)
 
         # Integrate each quadratic polynomial over its element
         cdf_elems = torch.einsum("jkl, l", poly_coef, temp)
 
-        cdf_poly_grid = torch.zeros((self._num_elems+1, num_cdfs), device=self._device)
+        cdf_poly_grid = ps.new_zeros((self._num_elems+1, num_cdfs))
         cdf_poly_grid[1:] = torch.cumsum(cdf_elems, dim=0)
         poly_norm = cdf_poly_grid[-1]
 

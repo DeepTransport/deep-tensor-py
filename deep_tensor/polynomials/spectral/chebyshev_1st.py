@@ -4,8 +4,7 @@ import torch
 from torch import Tensor
 
 from .spectral import Spectral 
-from ...constants import EPS
-from ...tools import check_finite
+from ...tools import check_finite, eps, resolve_factory_kwargs
 
 
 class Chebyshev1st(Spectral):
@@ -15,6 +14,12 @@ class Chebyshev1st(Spectral):
     ----------
     order:
         The maximum order of the polynomials.
+    device:
+        The device on which to store the basis. If not specified, the 
+        current PyTorch default device is used.
+    dtype:
+        The floating point type of the basis. If not specified, the 
+        current PyTorch default dtype is used.
 
     Notes
     -----
@@ -38,27 +43,29 @@ class Chebyshev1st(Spectral):
     def __init__(
         self, 
         order: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
 
+        self._device, self._dtype = resolve_factory_kwargs(device, dtype)
         self._order = order
-        self._device = device
-        self._n = torch.arange(self._order+1, device=self._device)
+        self._n = torch.arange(self._order+1, **self._factory_kwargs)
         nodes = torch.cos(torch.pi * (self._n+0.5) / (self._order+1))
         self._nodes = nodes.sort().values
         self._weights = torch.ones_like(self._nodes) / (self._order+1)
 
         self._norm = torch.hstack((
-            torch.tensor([1.0], device=self._device), 
-            torch.full((self._order,), math.sqrt(2.0), device=self._device)
+            torch.tensor([1.0], **self._factory_kwargs), 
+            torch.full((self._order,), math.sqrt(2.0), **self._factory_kwargs)
         ))
 
-        self.__post_init__(self._device)
+        self.__post_init__()
         return
     
     @property 
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     @property
     def _constant_weight(self) -> bool: 
@@ -67,29 +74,29 @@ class Chebyshev1st(Spectral):
     def _eval_measure(self, ls: Tensor) -> Tensor:
         self._check_in_domain(ls)
         ts = 1.0 - ls.square()
-        ts[ts < EPS] = EPS
+        ts[ts < eps(ts)] = eps(ts)
         return 1.0 / (torch.pi * ts**0.5)
     
     def _eval_measure_deriv(self, ls: Tensor) -> Tensor:
         self._check_in_domain(ls)
         ts = 1.0 - ls.square()
-        ts[ts < EPS] = EPS
+        ts[ts < eps(ts)] = eps(ts)
         return (ls / torch.pi) * ts ** -1.5
 
     def _eval_log_measure(self, ls: Tensor) -> Tensor:
         self._check_in_domain(ls)
         ts = 1.0 - ls.square()
-        ts[ts < EPS] = EPS
+        ts[ts < eps(ts)] = eps(ts)
         return -0.5 * torch.log(ts) - math.log(torch.pi)
 
     def _eval_log_measure_deriv(self, ls: Tensor) -> Tensor:
         self._check_in_domain(ls)
         ts = 1.0 - ls.square()
-        ts[ts < EPS] = EPS
+        ts[ts < eps(ts)] = eps(ts)
         return ls / ts
 
     def _sample_measure(self, n: int) -> Tensor:
-        zs = torch.rand(n, device=self._device)
+        zs = torch.rand(n, **self._factory_kwargs)
         samples = torch.sin(torch.pi * (zs - 0.5))
         return samples
     
@@ -105,7 +112,7 @@ class Chebyshev1st(Spectral):
 
         thetas = self._l2theta(ls)[:, None]
         sin_thetas = thetas.sin()
-        sin_thetas[sin_thetas.abs() < EPS] = EPS
+        sin_thetas[sin_thetas.abs() < eps(sin_thetas)] = eps(sin_thetas)
 
         dpdls = self._norm * torch.hstack((
             torch.zeros_like(thetas),

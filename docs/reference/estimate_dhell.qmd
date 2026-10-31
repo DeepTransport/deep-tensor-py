@@ -8,8 +8,7 @@ estimate_dhell(
 )
 ```
 
-Estimates the Hellinger distance between two (unnormalised)
-probability densities using an importance sampling estimate.
+Estimates the Hellinger distance between two (unnormalised) densities.
 
 ## Parameters {.doc-section .doc-section-parameters}
 

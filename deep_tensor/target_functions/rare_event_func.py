@@ -82,8 +82,8 @@ class RareEventFunc(TargetFunc):
         if self._is_vectorised:
             return self._user_func(xs)
         num_xs = xs.shape[0]
-        neglogfxs = torch.zeros(num_xs, device=xs.device)
-        responses = torch.zeros(num_xs, device=xs.device)
+        neglogfxs = xs.new_zeros(num_xs)
+        responses = xs.new_zeros(num_xs)
         for i, x in enumerate(xs):
             neglogfxs[i], responses[i] = self._user_func(x)
         return neglogfxs, responses
@@ -101,9 +101,9 @@ class RareEventFunc(TargetFunc):
             return self._user_grad_func(xs)
         
         num_xs = xs.shape[0]
-        neglogfxs = torch.zeros(num_xs, device=xs.device)
+        neglogfxs = xs.new_zeros(num_xs)
         grad_neglogfxs = torch.zeros_like(xs)
-        responses = torch.zeros(num_xs, device=xs.device)
+        responses = xs.new_zeros(num_xs)
         grad_responses = torch.zeros_like(xs)
         
         for i, x in enumerate(xs):

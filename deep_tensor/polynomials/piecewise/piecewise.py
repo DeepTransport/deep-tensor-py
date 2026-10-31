@@ -5,6 +5,7 @@ import torch
 from torch import Tensor
 
 from ..basis_1d import Basis1D
+from ...tools import resolve_factory_kwargs
 
 
 class Piecewise(Basis1D, abc.ABC):
@@ -13,19 +14,20 @@ class Piecewise(Basis1D, abc.ABC):
         self, 
         order: int, 
         num_elems: int,
-        device: torch.device
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
+        self._device, self._dtype = resolve_factory_kwargs(device, dtype)
         self._order = order 
         self._num_elems = num_elems
-        self._device = device
-        self._grid = torch.linspace(-1.0, 1.0, num_elems+1, device=self._device)
+        self._grid = torch.linspace(-1.0, 1.0, num_elems+1, **self._factory_kwargs)
         self._elem_size = self._grid[1] - self._grid[0]
         self._domain_size = float(self._domain[1] - self._domain[0])
         return
     
     @property
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     @property 
     def _constant_weight(self) -> bool:
@@ -60,7 +62,7 @@ class Piecewise(Basis1D, abc.ABC):
         return (ls - self._grid[left_inds]) / self._elem_size
 
     def _sample_measure(self, n: int) -> Tensor:
-        return self._domain[0] + self._domain_size * torch.rand(n, device=self._device)
+        return self._domain[0] + self._domain_size * torch.rand(n, **self._factory_kwargs)
 
     def _eval_measure(self, ls: Tensor) -> Tensor:
         return torch.full_like(ls, 1.0 / self._domain_size)

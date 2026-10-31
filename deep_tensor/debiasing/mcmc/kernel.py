@@ -49,7 +49,7 @@ class Kernel(abc.ABC):
 
         r0s = torch.atleast_2d(r0s)
         self._num_chains = r0s.shape[0]
-        self._num_accepts = torch.zeros((self._num_chains,))
+        self._num_accepts = r0s.new_zeros((self._num_chains,))
 
         self._rs = r0s
         self._xs, self._neglogfrs, self._neglogfxs = self._potential_pull(r0s)
@@ -127,7 +127,7 @@ class Kernel(abc.ABC):
         rs_prop = self._propose()
 
         # Check for states outside domain
-        out_domain = torch.tensor([self._out_domain(rs) for rs in rs_prop])
+        out_domain = self._out_domain(rs_prop)
         neglogfrs_prop[out_domain] = torch.inf 
         neglogfxs_prop[out_domain] = torch.inf
 

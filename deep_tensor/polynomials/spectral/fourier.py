@@ -4,6 +4,7 @@ import torch
 from torch import Tensor
 
 from .spectral import Spectral
+from ...tools import resolve_factory_kwargs
 
 
 class Fourier(Spectral):
@@ -14,6 +15,12 @@ class Fourier(Spectral):
     order:
         The number of sine functions the basis is composed of. The 
         total number of basis functions, $n$, is equal to `2*order+2`.
+    device:
+        The device on which to store the basis. If not specified, the 
+        current PyTorch default device is used.
+    dtype:
+        The floating point type of the basis. If not specified, the 
+        current PyTorch default dtype is used.
     
     Notes
     -----
@@ -37,33 +44,35 @@ class Fourier(Spectral):
     def __init__(
         self, 
         order: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
 
+        self._device, self._dtype = resolve_factory_kwargs(device, dtype)
         self._order = order 
-        self._device = device
 
         num_nodes = 2 * order + 2
-        n = torch.arange(num_nodes, device=self._device)
+        n = torch.arange(num_nodes, **self._factory_kwargs)
         self._m = order + 1
-        self._c = torch.pi * (torch.arange(order, device=self._device) + 1.0)
+        self._c = torch.pi * (torch.arange(order, **self._factory_kwargs) + 1.0)
         self._nodes = 2.0 * (n + 1.0) / num_nodes - 1.0
         self._weights = torch.ones_like(self._nodes) / num_nodes
 
-        self.__post_init__(self._device)
+        self.__post_init__()
         self._node2basis[-1] *= 0.5
         return
 
     @property
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     @property
     def _constant_weight(self) -> bool:
         return True
     
     def _sample_measure(self, n: int) -> Tensor:
-        return 2.0 * torch.rand(n, device=self._device) - 1.0
+        return 2.0 * torch.rand(n, **self._factory_kwargs) - 1.0
     
     def _eval_measure(self, ls: Tensor):
         return torch.full_like(ls, 0.5)

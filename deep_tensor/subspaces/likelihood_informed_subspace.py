@@ -56,8 +56,11 @@ class LikelihoodInformedSubspace(Subspace):
         used as part of the importance sampling estimate of the Gram 
         matrix, and the subspace dimension) when the subspace is 
         updated.
-    device:
-        The device to carry out computations on.
+
+    Notes
+    -----
+    The subspace is stored on the device, and with the dtype, of the 
+    DIRT object it is used to construct.
 
     """
 
@@ -70,8 +73,7 @@ class LikelihoodInformedSubspace(Subspace):
         num_samples_gram: int = 100,
         eps: float = 0.01,
         initial_basis: Tensor | None = None,
-        verbose: bool = True,
-        device: torch.device = torch.get_default_device()
+        verbose: bool = True
     ):
         
         if update_method not in UPDATE_METHODS_LIS:
@@ -90,11 +92,10 @@ class LikelihoodInformedSubspace(Subspace):
         self._num_eval_grad = 0
         self._initial_basis = initial_basis
         self._verbose = verbose
-        self._device = device
         if self._initial_basis is None:
-            self._basis_red = torch.zeros((dim, 0), device=self._device)
-            self._basis_comp = torch.eye(dim, device=self._device)
-        if self._initial_basis is not None:
+            self._basis_red = torch.zeros((dim, 0))
+            self._basis_comp = torch.eye(dim)
+        else:
             self._basis_red = self._initial_basis.clone()
             self._basis_comp = self._compute_basis_comp(self._basis_red)
         if self._fixed_comp and self._num_comp > 0:
@@ -180,7 +181,7 @@ class LikelihoodInformedSubspace(Subspace):
 
         lis_info("Computing estimate of Gram matrix...", end="\r")
 
-        rs = reference.random(self._num_samples_gram, self._dim, device=self._device)
+        rs = reference.random(self._num_samples_gram, self._dim, **self._factory_kwargs)
         neglogref_rs, neglogratios, grad_neglogratios = grad_neglogratio(rs)
         self._num_eval += self._num_samples_gram
         self._num_eval_grad += self._num_samples_gram
@@ -251,7 +252,6 @@ class LikelihoodInformedSubspace(Subspace):
             num_samples_gram=self._num_samples_gram, 
             eps=self._eps, 
             initial_basis=self._basis_red,
-            verbose=self._verbose,
-            device=self._device
+            verbose=self._verbose
         )
         return subspace

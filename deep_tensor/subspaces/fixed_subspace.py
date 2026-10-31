@@ -16,14 +16,16 @@ class FixedSubspace(Subspace):
     Parameters
     ----------
     basis:
-        The basis for the subspace.
+        The basis for the subspace. If this has a different device or 
+        dtype to the DIRT object the subspace is used to construct, it 
+        will be converted to the device and dtype of the DIRT object.
     num_comp:
         The number of samples from the complement subspace to use when 
         evaluating the profile function.
     fixed_comp:
         Whether to fix the samples from the complement subspace.
-    device:
-        The device to carry out computations on.
+    xs_comp:
+        A set of samples from the complement subspace to use.
 
     """
 
@@ -31,18 +33,22 @@ class FixedSubspace(Subspace):
         self, 
         basis: Tensor,
         num_comp: int = 0,
-        fixed_comp: bool = True, 
-        device: torch.device = torch.get_default_device()
+        fixed_comp: bool = True,
+        xs_comp: Tensor | None = None
     ):
         self._basis_red = basis
         self._basis_comp = self._compute_basis_comp(self._basis_red)
         self._num_comp = num_comp
         self._fixed_comp = fixed_comp
-        self._device = device
         self._num_eval = 0
         self._num_eval_grad = 0
-        if self._fixed_comp and self._num_comp > 0:
-            self._compute_samples_comp(self._num_comp)
+        self._xs_comp = None
+        if self._fixed_comp:
+            if xs_comp is not None: 
+                self._vs_comp = self._eval_comp2coef(xs_comp)
+                self._xs_comp = xs_comp
+            elif self._num_comp > 0:
+                self._compute_samples_comp(self._num_comp)
         return
     
     @property
@@ -62,7 +68,7 @@ class FixedSubspace(Subspace):
         
         num_red = xs_red.shape[0]
         if self._fixed_comp:
-            xs_comp = self._xs_comp[None, :, :]
+            xs_comp = self._xs_comp[None, :, :]  # type: ignore
         else: 
             xs_comp = self._generate_xs_comp(self._num_comp * num_red)
             xs_comp = xs_comp.reshape(num_red, self._num_comp, self._dim)
@@ -86,9 +92,9 @@ class FixedSubspace(Subspace):
     
     def _clone(self) -> FixedSubspace:
         subspace = FixedSubspace(
-            self._basis_red, 
-            self._num_comp, 
-            self._fixed_comp, 
-            self._device
+            basis=self._basis_red, 
+            num_comp=self._num_comp, 
+            fixed_comp=self._fixed_comp,
+            xs_comp=self._xs_comp
         )
         return subspace

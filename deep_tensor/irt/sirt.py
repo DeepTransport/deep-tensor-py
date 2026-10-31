@@ -43,8 +43,10 @@ class SIRT():
         The number of samples to use to compute an importance sampling 
         estimate of the Hellinger distance between the target function 
         and the SIRT approximation.
-    device:
-        The device to carry out computations on.
+
+    Notes
+    -----
+    The SIRT uses the same device and dtype as `ftt`.
 
     """
 
@@ -56,8 +58,7 @@ class SIRT():
         reference: Reference,
         defensive: float,
         cdf_tol: float,
-        num_error_samples: int,
-        device: torch.device = torch.get_default_device()
+        num_error_samples: int
     ):
 
         self._eval_neglogtarget = eval_neglogtarget
@@ -68,7 +69,6 @@ class SIRT():
         self._defensive = defensive
         self._cdf = construct_cdf(self._basis, error_tol=cdf_tol) 
         self._ftt.approximate(self._target_func, dim, reference)
-        self._device = device
 
         # Precompute coefficient tensors and marginalisation 
         # coefficents, from the first core to the last and the last 
@@ -130,7 +130,7 @@ class SIRT():
         dimensions of the approximation from last to first.
         """
 
-        self._Rs_f[self._dim] = torch.tensor([[1.0]], device=self._device)
+        self._Rs_f[self._dim] = torch.ones((1, 1), **self._basis._factory_kwargs)
         cores = self._ftt._cores
 
         for k in range(self._dim-1, -1, -1):
@@ -148,7 +148,7 @@ class SIRT():
         dimensions of the approximation from first to last.
         """
         
-        self._Rs_b[-1] = torch.tensor([[1.0]], device=self._device)
+        self._Rs_b[-1] = torch.ones((1, 1), **self._basis._factory_kwargs)
         cores = self._ftt._cores
 
         for k in range(self._dim):
@@ -166,7 +166,7 @@ class SIRT():
         """
         if num_samples == 0:
             return None
-        zs = torch.rand(num_samples, self._dim)
+        zs = torch.rand(num_samples, self._dim, **self._basis._factory_kwargs)
         us, neglogfus = self._eval_irt(zs, subset="first")
         neglogfus_exact = self._eval_neglogtarget(us)
         dhell = estimate_dhell(neglogfus, neglogfus_exact)
@@ -176,7 +176,7 @@ class SIRT():
 
         num_ls, dim_ls = ls.shape
         zs = torch.zeros_like(ls)
-        Gs_prod = torch.ones((num_ls, 1), device=ls.device)
+        Gs_prod = ls.new_ones((num_ls, 1))
 
         cores = self._ftt._cores
         Bs = self._Bs_f 
@@ -202,7 +202,7 @@ class SIRT():
         num_ls, dim_ls = ls.shape
         zs = torch.zeros_like(ls)
         d_min = self._dim - dim_ls
-        Gs_prod = torch.ones((1, num_ls), device=ls.device)
+        Gs_prod = ls.new_ones((1, num_ls))
 
         cores = self._ftt._cores
         Bs = self._Bs_b 
@@ -271,7 +271,7 @@ class SIRT():
 
         n_zs, d_zs = zs.shape
         ls = torch.zeros_like(zs)
-        gs = torch.ones((n_zs, 1), device=zs.device)
+        gs = zs.new_ones((n_zs, 1))
 
         Bs = self._Bs_f
 
@@ -311,7 +311,7 @@ class SIRT():
 
         n_zs, d_zs = zs.shape
         ls = torch.zeros_like(zs)
-        gs = torch.ones((n_zs, 1), device=zs.device)
+        gs = zs.new_ones((n_zs, 1))
         d_min = self._dim - d_zs
 
         cores = self._ftt._cores

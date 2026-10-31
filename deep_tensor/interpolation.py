@@ -29,7 +29,7 @@ def _get_lu_pivots(A: Tensor) -> Tensor:
     # implementation below.
 
     n = A.shape[0]
-    inds = torch.arange(n)
+    inds = torch.arange(n, device=A.device)
 
     pivots: Tensor = linalg.lu_factor_ex(A)[1] - 1
     for i, p in enumerate(pivots):
@@ -66,8 +66,8 @@ def deim(U: Tensor) -> Tuple[Tensor, Tensor]:
     _check_tall_matrix(U)
     n, r = U.shape 
 
-    inds = torch.zeros(r, dtype=torch.int)
-    P = torch.zeros((n, r))
+    inds = torch.zeros(r, dtype=torch.int, device=U.device)
+    P = U.new_zeros((n, r))
 
     inds[0] = U[:, 0].abs().argmax()
     P[inds[0], 0] = 1.0

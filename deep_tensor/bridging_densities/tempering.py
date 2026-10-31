@@ -212,9 +212,10 @@ class Tempering(Bridge):
         
         if not self._initialised:
             raise Exception("Need to call self.initialise().")
-        
-        neglogref_rs = self._reference.eval_potential(rs)[0]
-        neglogref_us = self._reference.eval_potential(us)[0]
+        # TEMP (change back to regular at some point, I think otherwise 
+        # there will be issues with the normalising constant)
+        neglogref_rs = self._reference._eval_potential_unnormalised(rs)[0]
+        neglogref_us = self._reference._eval_potential_unnormalised(us)[0]
         neglogfus = self._eval_pullback(us)
 
         neglogratios = self._ratio_weight_funcs[method](

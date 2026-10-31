@@ -12,13 +12,13 @@ class Chebyshev1stTrigoCDF(TrigoCDF, Chebyshev1st):
 
     def __init__(self, poly: Chebyshev1st, error_tol: float):
         order = 2 * poly._order
-        Chebyshev1st.__init__(self, order=order, device=poly._device)
-        TrigoCDF.__init__(self, error_tol=error_tol, device=poly._device)
+        Chebyshev1st.__init__(self, order, device=poly.device, dtype=poly.dtype)
+        TrigoCDF.__init__(self, error_tol, device=poly.device, dtype=poly.dtype)
         return
 
     @property
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
 
     @property
     def _cardinality(self) -> int:

@@ -1,11 +1,11 @@
 import abc 
 import logging
-from typing import Tuple
+from typing import Dict, Tuple
 
 import torch
 from torch import Tensor
 
-from ..constants import EPS
+from ..tools import eps
 
 
 logger = logging.getLogger(__name__)
@@ -17,6 +17,8 @@ class CDF1D(abc.ABC):
     """
 
     _nodes: Tensor
+    _device: torch.device
+    _dtype: torch.dtype
 
     def __init__(
         self, 
@@ -32,6 +34,10 @@ class CDF1D(abc.ABC):
     @property 
     def _cardinality(self) -> int:
         return self._nodes.numel()
+    
+    @property
+    def _factory_kwargs(self) -> Dict:
+        return {"device": self._device, "dtype": self._dtype}
 
     @abc.abstractmethod
     def _invert_cdf(self, ps: Tensor, zs: Tensor) -> Tensor:
@@ -134,7 +140,7 @@ class CDF1D(abc.ABC):
         """Checks whether a set of evaluations of the target PDF are 
         positive.
         """
-        if (num_violations := (ps < -EPS).sum()) > 0:
+        if (num_violations := (ps < -eps(ps)).sum()) > 0:
             msg = (
                 f"{num_violations} negative PDF values found. "
                 f"Minimum value: {ps.min()}."
@@ -161,7 +167,7 @@ class CDF1D(abc.ABC):
         None
 
         """
-        if (num_violations := (z0s * z1s > EPS).sum()) > 0:
+        if (num_violations := (z0s * z1s > eps(z0s)).sum()) > 0:
             msg = (
                 f"Rootfinding: {num_violations} initial intervals "
                 "without roots found."
@@ -226,6 +232,13 @@ class CDF1D(abc.ABC):
         ls = torch.clamp(ls, l0s, l1s)
         return ls, dls
     
+    def _get_error_tol(self, fs: Tensor) -> float:
+        """Returns the error tolerance for a rootfinding method, which 
+        cannot be smaller than what is achievable in the precision of 
+        the current dtype.
+        """
+        return max(self._error_tol, 10.0 * eps(fs))
+
     def _converged(self, fs: Tensor, dls: Tensor) -> bool:
         """Returns a boolean that indicates whether a rootfinding 
         method has converged.
@@ -251,13 +264,13 @@ class CDF1D(abc.ABC):
         """
         error_fs = fs.abs()
         error_dls = dls.abs()
-        converged = torch.min(error_fs, error_dls).max().item() < self._error_tol
+        converged = torch.min(error_fs, error_dls).max().item() < self._get_error_tol(fs)
         return converged
     
     def _print_unconverged(self, fs: Tensor, dls: Tensor, method: str) -> None:
         error_fs = fs.abs()
         error_dls = dls.abs()
-        unconverged = (torch.min(error_fs, error_dls) >= self._error_tol)
+        unconverged = (torch.min(error_fs, error_dls) >= self._get_error_tol(fs))
         max_residual = error_fs.abs().max()
         msg = (
             f"Rootfinding: {method} did not converge "

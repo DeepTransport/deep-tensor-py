@@ -1,12 +1,7 @@
 # EFTT { #deep_tensor.EFTT }
 
 ```python
-EFTT(
-    basis: Basis1D,
-    tt: TT,
-    options: EFTTOptions | None = None,
-    device: torch.device = torch.get_default_device(),
-)
+EFTT(basis: Basis1D, tt: TT, options: EFTTOptions | None = None)
 ```
 
 An extended functional tensor train, defined on $[-1, 1]^{d}$.
@@ -24,6 +19,10 @@ An extended functional tensor train, defined on $[-1, 1]^{d}$.
 <code>[**options**]{.parameter-name} [:]{.parameter-annotation-sep} [EFTTOptions \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
 :   A set of tuning parameters used during the construction of the  EFTT.
+
+## Notes {.doc-section .doc-section-notes}
+
+The EFTT uses the same device and dtype as `basis`.
 
 ## Attributes {.doc-section .doc-section-attributes}
 

@@ -16,19 +16,11 @@ class FullSpace(Subspace):
     ----------
     dim:
         The dimension of the target density.
-    device:
-        The device to carry out computations on.
     
     """
 
-    def __init__(
-        self, 
-        dim: int, 
-        device: torch.device = torch.get_default_device()
-    ):
-        self._device = device
-        self._basis_red = torch.eye(dim, device=self._device)
-        self._basis_comp = torch.zeros((dim, 0), device=self._device)
+    def __init__(self, dim: int):
+        self._full_dim = dim
         self._num_comp = 0
         self._num_eval = 0
         self._num_eval_grad = 0
@@ -37,6 +29,14 @@ class FullSpace(Subspace):
     @property 
     def _is_fixed(self) -> bool:
         return True
+    
+    @property
+    def _dim_red(self) -> int:
+        return self._full_dim
+    
+    @property 
+    def _dim_comp(self) -> int:
+        return 0
     
     def _eval_coef2red(self, vs: Tensor) -> Tensor:
         # Note: we need to override the default implementation here 
@@ -56,12 +56,12 @@ class FullSpace(Subspace):
         # it to broadcast with the component in the reduced space 
         # regardless of the dimension.
         num_ws = ws.shape[0]
-        xs_comp = torch.zeros((num_ws, 1), device=self._device)
+        xs_comp = ws.new_zeros((num_ws, 1))
         return xs_comp
     
     def _eval_comp2coef(self, xs: Tensor) -> Tensor:
         num_xs = xs.shape[0]
-        ws = torch.zeros((num_xs, 0), device=self._device)
+        ws = xs.new_zeros((num_xs, 0))
         return ws
     
     def _project_red(self, xs: Tensor) -> Tensor:
@@ -85,4 +85,4 @@ class FullSpace(Subspace):
         return
 
     def _clone(self) -> FullSpace:
-        return FullSpace(dim=self._dim, device=self._device)
+        return FullSpace(dim=self._dim)

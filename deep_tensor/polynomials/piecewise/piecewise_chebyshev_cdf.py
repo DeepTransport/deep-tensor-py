@@ -15,7 +15,7 @@ class PiecewiseChebyshevCDF(PiecewiseCDF, abc.ABC):
 
     def __init__(self, poly: Piecewise, error_tol: float):
         
-        PiecewiseCDF.__init__(self, error_tol, poly._device)
+        PiecewiseCDF.__init__(self, error_tol, device=poly.device, dtype=poly.dtype)
 
         self._mass = None 
         self._mass_R = None 
@@ -47,9 +47,9 @@ class PiecewiseChebyshevCDF(PiecewiseCDF, abc.ABC):
         self._cheby = Chebyshev2ndCDF(poly, error_tol=self._error_tol)
         assert self._cheby._cardinality > 3, "Must use more than three nodes."
 
-        cheby_nodes = Chebyshev2nd(self._cheby._cardinality-3)._nodes
-        ref_nodes = [self._cheby._domain[0], *cheby_nodes, self._cheby._domain[1]]
-        ref_nodes = torch.tensor(ref_nodes, device=self._device)
+        cheby_nodes = Chebyshev2nd(self._cheby._cardinality-3, **self._factory_kwargs)._nodes
+        domain = self._cheby._domain
+        ref_nodes = torch.cat((domain[:1], cheby_nodes, domain[1:]))
 
         self._cheby._basis2node = self._cheby._eval_basis(ref_nodes)
         self._cheby._node2basis = torch.linalg.inv(self._cheby._basis2node)
@@ -64,7 +64,7 @@ class PiecewiseChebyshevCDF(PiecewiseCDF, abc.ABC):
         """Computes the collocation points in each element."""
         n_cheby = self._cheby._cardinality
         n_nodes = self._num_elems * (n_cheby - 1) + 1
-        nodes = torch.zeros(n_nodes, device=self._device)
+        nodes = torch.zeros(n_nodes, **self._factory_kwargs)
         for i in range(self._num_elems):
             inds = torch.arange(n_cheby, device=self._device) + i * (n_cheby - 1)
             nodes[inds] = self._grid[i] + self._cheby._nodes * self._elem_size
@@ -84,9 +84,9 @@ class PiecewiseChebyshevCDF(PiecewiseCDF, abc.ABC):
         # element for each PDF
         poly_coef = torch.einsum("jl, ilk -> ijk", self._cheby._node2basis, ps_local)
 
-        cdf_poly_grid = torch.zeros(self._num_elems+1, n_cdfs, device=self._device)
-        cdf_poly_nodes = torch.zeros(self._cardinality, n_cdfs, device=self._device)
-        poly_base = torch.zeros(self._num_elems, n_cdfs, device=self._device)
+        cdf_poly_grid = ps.new_zeros((self._num_elems+1, n_cdfs))
+        cdf_poly_nodes = ps.new_zeros((self._cardinality, n_cdfs))
+        poly_base = ps.new_zeros((self._num_elems, n_cdfs))
 
         for i in range(self._num_elems):
 

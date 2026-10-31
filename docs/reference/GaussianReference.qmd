@@ -63,7 +63,9 @@ GaussianReference.eval_potential(rs: Tensor)
 GaussianReference.random(
     n: int,
     d: int,
-    device: torch.device = torch.get_default_device(),
+    *,
+    device: torch.device | str | None = None,
+    dtype: torch.dtype | None = None,
 )
 ```
 
@@ -79,6 +81,14 @@ Generates a set of random samples.
 
 :   The dimension of the samples.
 
+<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device \| str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The device on which to generate the samples. If not  specified, the current PyTorch default device is used.
+
+<code>[**dtype**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.dtype \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The floating point type of the samples. If not specified,  the current PyTorch default dtype is used.
+
 #### Returns {.doc-section .doc-section-returns}
 
 <code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
@@ -91,7 +101,9 @@ Generates a set of random samples.
 GaussianReference.sobol(
     n: int,
     d: int,
-    device: torch.device = torch.get_default_device(),
+    *,
+    device: torch.device | str | None = None,
+    dtype: torch.dtype | None = None,
 )
 ```
 
@@ -106,6 +118,14 @@ Generates a set of QMC samples.
 <code>[**d**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
 :   The dimension of the samples.
+
+<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device \| str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The device on which to generate the samples. If not  specified, the current PyTorch default device is used.
+
+<code>[**dtype**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.dtype \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The floating point type of the samples. If not specified,  the current PyTorch default dtype is used.
 
 #### Returns {.doc-section .doc-section-returns}
 

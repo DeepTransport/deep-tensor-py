@@ -7,6 +7,7 @@ project:
     - "!examples/heat/"
     - "!examples/hgg/"
     - "!examples/pai/"
+    - "!examples/shock/example_inference.ipynb"
     - "!examples/poisson/sandbox/"
     - "!examples/sir/sandbox/"
 

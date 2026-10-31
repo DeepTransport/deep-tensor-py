@@ -1,6 +1,8 @@
 import abc
+from typing import Dict
 import warnings
 
+import torch
 from torch import Tensor 
 
 
@@ -10,6 +12,25 @@ class Basis1D(abc.ABC, object):
 
     _nodes: Tensor
     _mass_R: Tensor
+    _device: torch.device
+    _dtype: torch.dtype
+
+    @property
+    def device(self) -> torch.device:
+        """The device on which the basis is stored."""
+        return self._device
+    
+    @property
+    def dtype(self) -> torch.dtype:
+        """The floating point type of the basis."""
+        return self._dtype
+
+    @property
+    def _factory_kwargs(self) -> Dict:
+        """Keyword arguments for creating new tensors with the same 
+        device and dtype as the basis.
+        """
+        return {"device": self._device, "dtype": self._dtype}
 
     @property
     @abc.abstractmethod

@@ -11,6 +11,7 @@ from examples.shock import GammaNormalMapping, load_shock_data
 
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+torch.set_default_dtype(torch.float64)
 plot_path = Path(__file__).parent
 torch.manual_seed(0)
 set_plot_style()
@@ -105,18 +106,18 @@ for i, rank in enumerate(ranks):
         for k, ftt_name in enumerate(ftts):
 
             tt_options = dt.TTOptions(tt_method="amen", max_als=2, init_rank=rank-4)
-            tt = dt.TT(tt_options, device=device)
+            tt = dt.TT(tt_options)
 
             if ftt_name == "FTT":
-                ftt = dt.FTT(basis, tt, device=device)
+                ftt = dt.FTT(basis, tt)
             elif ftt_name == "EFTT (POD)":
-                ftt = dt.EFTT(basis, tt, eftt_pod_options, device=device)
+                ftt = dt.EFTT(basis, tt, eftt_pod_options)
             elif ftt_name == "EFTT (ACA)":
-                ftt = dt.EFTT(basis, tt, eftt_aca_options, device=device)
+                ftt = dt.EFTT(basis, tt, eftt_aca_options)
             else:
                 raise Exception(f"Unknown FTT type: '{ftt_name}'.")
 
-            dirt = dt.DIRT(target_func, preconditioner, ftt, bridge, device=device)
+            dirt = dt.DIRT(target_func, preconditioner, ftt, bridge)
 
             samples_dirt, potentials_dirt = dirt.eval_irt(rs)
 

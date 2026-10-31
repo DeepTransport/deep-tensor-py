@@ -7,9 +7,8 @@ from torch import Tensor
 def integrate(
     func: Callable[[Tensor], Tensor], 
     x0: float | Tensor,
-    x1: float | Tensor,
-    n: int = 150,
-    device: torch.device = torch.get_default_device()
+    x1: Tensor,
+    n: int = 150
 ) -> Tensor:
     """Approximates the integral of a given function on the interval 
     [x0, x1] using the trapezoidal rule.
@@ -22,12 +21,13 @@ def integrate(
     x0:
         Left-hand end of the integration interval.
     x1: 
-        Right-hand end of the integration interval.
+        Right-hand end of the integration interval. The integration 
+        points have the same device and dtype as this tensor.
     n:
         The number of intervals to use when applying the trapezoidal 
         rule.
 
     """
-    xs = torch.linspace(x0, x1, n+1, device=device)
+    xs = torch.linspace(x0, x1, n+1, device=x1.device, dtype=x1.dtype)
     ys = func(xs)
     return torch.trapezoid(ys, xs)

@@ -40,13 +40,17 @@ class DIRT():
         layer of the DIRT.
     options: 
         Options which control the DIRT construction process.
-    device:
-        The device to carry out computations on.
 
     Attributes
     ----------
     dim:
         The dimension of the target density.
+    device:
+        The device on which the DIRT is stored (this is the device of 
+        the basis of `ftt`).
+    dtype:
+        The floating point type of the DIRT (this is the dtype of the 
+        basis of `ftt`).
     reference:
         The reference density.
     num_layers:
@@ -76,6 +80,22 @@ class DIRT():
     dhell_ratios_red: 
         Importance sampling estimates of the Hellinger distances 
         between each reduced ratio function and its SIRT approximation.
+
+    Notes
+    -----
+    The device and dtype of the DIRT are determined by the basis used 
+    to construct `ftt`. For example, to construct a DIRT in double 
+    precision on a GPU, use
+    ```python
+    basis = dt.Lagrange1(num_elems=30, device="cuda", dtype=torch.float64)
+    ftt = dt.FTT(basis)
+    ```
+    Any tensors held by the preconditioner should be on the same 
+    device and have the same dtype. If a reduced subspace is provided, 
+    it will be converted to the device and dtype of the DIRT 
+    automatically. The target function will be evaluated at samples 
+    with this device and dtype. Tensors passed to the methods of the 
+    DIRT are converted to its device and dtype.
     
     """
 
@@ -86,14 +106,13 @@ class DIRT():
         ftt: FTT, 
         bridge: Bridge | None = None,
         subspace: Subspace | None = None,
-        options: DIRTOptions | None = None,
-        device: torch.device = torch.get_default_device()
+        options: DIRTOptions | None = None
     ):
 
         if not isinstance(target_func, TargetFunc):
             target_func = TargetFunc(target_func)
         if subspace is None:
-            subspace = FullSpace(preconditioner.dim, device=device)
+            subspace = FullSpace(preconditioner.dim)
         if bridge is None:
             bridge = Tempering()
         if options is None:
@@ -108,6 +127,7 @@ class DIRT():
         self._bridge = bridge
         self._bridge._initialise(preconditioner, target_func)
         self._subspace = subspace
+        self._subspace._to(**self._factory_kwargs)
         self._subspaces: Dict[int, Subspace] = {-1: subspace}
         self._ratio_type = options.ratio_type 
         self._num_error_samples = options.num_error_samples
@@ -117,7 +137,6 @@ class DIRT():
         self._cdf_tol = options.cdf_tol
         self._verbose = options.verbose
         self._sirts: Dict[int, SIRT] = {}
-        self._device = device
         self._dhell_ratios: Dict[int, float | None] = {}
         self._dhells: Dict[int, float | None] = {}
 
@@ -142,6 +161,18 @@ class DIRT():
 
         self._build()
         return
+
+    @property
+    def device(self) -> torch.device:
+        return self._ftt.device
+    
+    @property
+    def dtype(self) -> torch.dtype:
+        return self._ftt.dtype
+    
+    @property
+    def _factory_kwargs(self) -> Dict:
+        return {"device": self.device, "dtype": self.dtype}
 
     @property 
     def _num_eval_sirt(self) -> int:
@@ -339,8 +370,7 @@ class DIRT():
             self.reference, 
             self._defensive, 
             self._cdf_tol,
-            self._num_error_samples_ratio_red,
-            device=self._device
+            self._num_error_samples_ratio_red
         )
         dhell_ratio = self._estimate_dhell_ratio(self._num_error_samples_ratio)
         self._dhell_ratios[k] = dhell_ratio
@@ -349,7 +379,7 @@ class DIRT():
     def _estimate_dhell_ratio(self, num_samples: int) -> float | None:
         if num_samples == 0:
             return None
-        rs = self.reference.random(n=num_samples, d=self.dim)
+        rs = self.reference.random(num_samples, self.dim, **self._factory_kwargs)
         us, neglogratios_dirt = self._eval_irt_reference_i(rs, self.num_layers, subset="first")
         neglogratios_exact = self._eval_neglogratio(us)
         dhell_ratio = estimate_dhell(neglogratios_dirt, neglogratios_exact)
@@ -385,7 +415,7 @@ class DIRT():
             if self._num_error_samples > 0:
                 rs = self.reference.random(
                     self._num_error_samples, self.dim, 
-                    device=self._device
+                    **self._factory_kwargs
                 )
                 us, neglogfus_dirt = self._eval_irt_reference(rs)
                 log_weights, neglogbridges = self._bridge._update(us, neglogfus_dirt)
@@ -424,7 +454,7 @@ class DIRT():
             if self._num_error_samples > 0:
                 rs = self.reference.random(
                     self._num_error_samples, self.dim, 
-                    device=self._device
+                    **self._factory_kwargs
                 )
                 us, neglogfus_dirt = self._eval_irt_reference(rs)
                 neglogfus = self._bridge._eval_pullback(us)
@@ -506,7 +536,7 @@ class DIRT():
         if num_layers is None:
             num_layers = self.num_layers
         rs = us.clone()
-        neglogfus = torch.zeros(rs.shape[0], device=self._device)
+        neglogfus = rs.new_zeros(rs.shape[0])
         for i in range(num_layers):
             rs, neglogsirts = self._eval_rt_reference_i(rs, i, subset)
             neglogrefs = self.reference.eval_potential(rs)[0]
@@ -554,14 +584,14 @@ class DIRT():
 
         # TEMP
         rs_red = self.reference._project_to_domain(rs_red)
-        rs_comp = self.reference._project_to_domain(rs_comp)
+        rs_comp = self.reference._project_to_domain(rs_comp) # is this needed..?
 
         zs_red = self.reference.eval_cdf(rs_red)[0]
         ws_red, neglogfus_red = self._sirts[i]._eval_irt(zs_red, subset)
         us_red = self._subspaces[i]._eval_coef2red(ws_red)
         
         us_comp = self._subspaces[i]._eval_coef2comp(rs_comp)
-        neglogfus_comp = self.reference.eval_potential(rs_comp)[0]
+        neglogfus_comp = self.reference.eval_potential(rs_comp)[0] # should this just be regular unit norm..?
 
         us = us_red + us_comp
         neglogfus = neglogfus_red + neglogfus_comp
@@ -741,7 +771,7 @@ class DIRT():
 
         """
         
-        xs = xs.to(self._device)
+        xs = xs.to(**self._factory_kwargs)
         if num_layers is None:
             num_layers = self.num_layers
         subset = self._parse_subset(subset)
@@ -788,7 +818,7 @@ class DIRT():
 
         """
         
-        rs = rs.to(self._device)
+        rs = rs.to(**self._factory_kwargs)
         rs = self.reference._project_to_domain(rs)
         if num_layers is None:
             num_layers = self.num_layers
@@ -846,8 +876,8 @@ class DIRT():
     
         """
 
-        ys = ys.to(self._device)
-        rs = rs.to(self._device)
+        ys = ys.to(**self._factory_kwargs)
+        rs = rs.to(**self._factory_kwargs)
         ys = torch.atleast_2d(ys)
         rs = torch.atleast_2d(rs)
         n_rs, d_rs = rs.shape
@@ -881,17 +911,17 @@ class DIRT():
         subset = self._parse_subset(subset)
         direction = SUBSET2DIRECTION[subset]
         if direction == Direction.FORWARD:
-            inds_y = torch.arange(d_ys, device=self._device)
-            inds_x = torch.arange(d_ys, self.dim, device=self._device)
+            inds_y = torch.arange(d_ys, device=self.device)
+            inds_x = torch.arange(d_ys, self.dim, device=self.device)
         else:
-            inds_y = torch.arange(d_rs, self.dim, device=self._device)
-            inds_x = torch.arange(d_rs, device=self._device)
+            inds_y = torch.arange(d_rs, self.dim, device=self.device)
+            inds_x = torch.arange(d_rs, device=self.device)
         
         # Evaluate marginal RT
         rs_y, neglogfys = self.eval_rt(ys, subset, num_layers)
 
         # Evaluate joint RT
-        rs_yx = torch.empty((n_rs, self.dim), device=self._device)
+        rs_yx = rs.new_empty((n_rs, self.dim))
         rs_yx[:, inds_y] = rs_y 
         rs_yx[:, inds_x] = rs
         yxs, neglogfyxs = self.eval_irt(rs_yx, subset, num_layers)
@@ -948,7 +978,7 @@ class DIRT():
             forward under the IRT; that is, $-\log(f(\mathcal{T}(r)))$.
         
         """
-        rs = rs.to(self._device)
+        rs = rs.to(**self._factory_kwargs)
         rs = self.reference._project_to_domain(rs)
         neglogrefs = self.reference.eval_potential(rs)[0]
         xs, neglogfxs_irt = self.eval_irt(rs, subset, num_layers)
@@ -1011,8 +1041,8 @@ class DIRT():
             forward under the IRT; that is, $-\log(f(\mathcal{T}(r) \mid y))$.
         
         """
-        ys = ys.to(self._device)
-        rs = rs.to(self._device)
+        ys = ys.to(**self._factory_kwargs)
+        rs = rs.to(**self._factory_kwargs)
         rs = self.reference._project_to_domain(rs)
         neglogrefs = self.reference.eval_potential(rs)[0]
         xs, neglogfxs_cirt = self.eval_cirt(ys, rs, subset, num_layers)
@@ -1137,8 +1167,8 @@ class DIRT():
     
         """
 
-        ys = ys.to(self._device)
-        xs = xs.to(self._device)
+        ys = ys.to(**self._factory_kwargs)
+        xs = xs.to(**self._factory_kwargs)
         
         ys = torch.atleast_2d(ys)
         xs = torch.atleast_2d(xs)
@@ -1219,7 +1249,7 @@ class DIRT():
 
         """
 
-        xs = xs.to(self._device)
+        xs = xs.to(**self._factory_kwargs)
         num_xs, dim_xs = xs.shape
         xs_flat = xs.flatten()
 
@@ -1278,7 +1308,7 @@ class DIRT():
 
         """
 
-        rs = rs.to(self._device)
+        rs = rs.to(**self._factory_kwargs)
         num_rs, dim_rs = rs.shape
         rs_flat = rs.flatten()
 
@@ -1310,7 +1340,7 @@ class DIRT():
             An $n \times d$ matrix containing the generated samples.
         
         """
-        rs = self.reference.random(n, self.dim, device=self._device)
+        rs = self.reference.random(n, self.dim, **self._factory_kwargs)
         xs = self.eval_irt(rs)[0]
         return xs
     
@@ -1331,7 +1361,7 @@ class DIRT():
             An $n \times d$ matrix containing the generated samples.
 
         """
-        rs = self.reference.sobol(n, self.dim, device=self._device)
+        rs = self.reference.sobol(n, self.dim, **self._factory_kwargs)
         xs = self.eval_irt(rs)[0]
         return xs
     

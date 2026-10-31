@@ -37,7 +37,10 @@ class Grid():
             weights = {k: torch.ones_like(points[k]) for k in points}
         
         self._points = points 
-        self._indices = {k: torch.arange(points[k].numel()) for k in points}
+        self._indices = {
+            k: torch.arange(points[k].numel(), device=points[k].device) 
+            for k in points
+        }
         self._dim = len(points.keys())
         self._weights = weights  # unnormalised
         self._point_densities = {
@@ -95,8 +98,6 @@ class TT():
     options:
         Parameters which control the construction of the tensor train 
         factorisation.
-    device:
-        The device to use when carrying out computations.
 
     Attributes
     ----------
@@ -105,11 +106,7 @@ class TT():
 
     """
 
-    def __init__(
-        self, 
-        options: TTOptions | None = None,
-        device: torch.device = torch.get_default_device()
-    ):
+    def __init__(self, options: TTOptions | None = None):
         if options is None:
             options = TTOptions()
         self._options = options
@@ -120,14 +117,17 @@ class TT():
         # AMEn
         self._res_l = {}
         self._res_w = {}
-        self._device = device
         return
     
+    @property
+    def _factory_kwargs(self) -> Dict:
+        return {"device": self._device, "dtype": self._dtype}
+
     @property
     def ranks(self) -> Tensor:
         """The ranks of the tensor cores (excluding rank 0 and rank d)."""
         ranks = [self._cores[k].shape[2] for k in range(self._dim-1)]
-        return torch.tensor(ranks, device=self._device)
+        return torch.tensor(ranks)
     
     @staticmethod
     def _compute_local_error(H_new: Tensor, H_old: Tensor) -> float:
@@ -151,7 +151,8 @@ class TT():
             returns an $n$-dimensional vector containing the values of 
             the target function evaluated at each sample.
         grid:
-            The tensor product grid used to construct the TT.
+            The tensor product grid used to construct the TT. The TT 
+            has the same device and dtype as the points of the grid.
 
         """
         self._target_func = target_func
@@ -159,7 +160,9 @@ class TT():
         self._dim = grid._dim
         self._indices = grid._indices 
         self._points = grid._points
-        self._errors = torch.zeros(self._dim, device=self._device)
+        self._device = grid._points[0].device
+        self._dtype = grid._points[0].dtype
+        self._errors = torch.zeros(self._dim, **self._factory_kwargs)
         if self._cores != {}:
             self.round(max_rank=self._options.init_rank)
         return
@@ -175,12 +178,12 @@ class TT():
                 self._indices[k].numel(),
                 1 if k == self._dim-1 else self._options.init_rank
             )
-            self._cores[k] = torch.zeros(core_shape, device=self._device)
+            self._cores[k] = torch.zeros(core_shape, **self._factory_kwargs)
             inds_sample = self._grid._sample_indices(self._options.init_rank)
             self._index_sets[k] = inds_sample[:, k:]
 
-        self._index_sets[-1] = torch.tensor([], device=self._device)
-        self._index_sets[self._dim] = torch.tensor([], device=self._device)
+        self._index_sets[-1] = torch.tensor([], dtype=torch.long, device=self._device)
+        self._index_sets[self._dim] = torch.tensor([], dtype=torch.long, device=self._device)
         return
     
     def _initialise_res_l(self) -> None:
@@ -193,8 +196,8 @@ class TT():
             else:
                 self._res_l[k] = samples[:, :(k+1)]
 
-        self._res_l[-1] = torch.tensor([], device=self._device)
-        self._res_l[self._dim] = torch.tensor([], device=self._device)
+        self._res_l[-1] = torch.tensor([], dtype=torch.long, device=self._device)
+        self._res_l[self._dim] = torch.tensor([], dtype=torch.long, device=self._device)
         return
     
     def _initialise_res_w(self) -> None:
@@ -205,23 +208,23 @@ class TT():
         if self._direction == Direction.FORWARD:
             
             shape_0 = (kick_rank, self._cores[0].shape[-1])
-            self._res_w[0] = torch.ones(shape_0, device=self._device)
+            self._res_w[0] = torch.ones(shape_0, **self._factory_kwargs)
             
             for k in range(1, self._dim):
                 shape_k = (self._cores[k].shape[0], kick_rank)
-                self._res_w[k] = torch.ones(shape_k, device=self._device)
+                self._res_w[k] = torch.ones(shape_k, **self._factory_kwargs)
 
         else:
 
             for k in range(self._dim-1):
                 shape_k = (kick_rank, self._cores[k].shape[-1])
-                self._res_w[k] = torch.ones(shape_k, device=self._device)
+                self._res_w[k] = torch.ones(shape_k, **self._factory_kwargs)
 
             shape_d = (self._cores[self._dim-1].shape[0], kick_rank)
-            self._res_w[self._dim-1] = torch.ones(shape_d, device=self._device)
+            self._res_w[self._dim-1] = torch.ones(shape_d, **self._factory_kwargs)
 
-        self._res_w[-1] = torch.tensor([[1.0]], device=self._device)
-        self._res_w[self._dim] = torch.tensor([[1.0]], device=self._device)
+        self._res_w[-1] = torch.ones((1, 1), **self._factory_kwargs)
+        self._res_w[self._dim] = torch.ones((1, 1), **self._factory_kwargs)
         return
 
     def _initialise_amen(self) -> None:

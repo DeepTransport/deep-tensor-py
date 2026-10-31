@@ -1,10 +1,7 @@
 # TT { #deep_tensor.TT }
 
 ```python
-TT(
-    options: TTOptions | None = None,
-    device: torch.device = torch.get_default_device(),
-)
+TT(options: TTOptions | None = None)
 ```
 
 A tensor train factorisation.
@@ -19,10 +16,6 @@ using the alternating cross approximation algorithm outlined in
 <code>[**options**]{.parameter-name} [:]{.parameter-annotation-sep} [TTOptions \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
 :   Parameters which control the construction of the tensor train  factorisation.
-
-<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device]{.parameter-annotation} [ = ]{.parameter-default-sep} [torch.get_default_device()]{.parameter-default}</code>
-
-:   The device to use when carrying out computations.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
@@ -54,7 +47,7 @@ Initialises the TT.
 
 <code>[**grid**]{.parameter-name} [:]{.parameter-annotation-sep} [Grid]{.parameter-annotation}</code>
 
-:   The tensor product grid used to construct the TT.
+:   The tensor product grid used to construct the TT. The TT  has the same device and dtype as the points of the grid.
 
 ### sweep { #deep_tensor.TT.sweep }
 

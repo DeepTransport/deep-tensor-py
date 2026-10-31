@@ -1,12 +1,7 @@
 # FixedSubspace { #deep_tensor.FixedSubspace }
 
 ```python
-FixedSubspace(
-    basis: Tensor,
-    num_comp: int = 0,
-    fixed_comp: bool = True,
-    device: torch.device = torch.get_default_device(),
-)
+FixedSubspace(basis: Tensor, num_comp: int = 0, fixed_comp: bool = True)
 ```
 
 A fixed subspace.
@@ -15,7 +10,7 @@ A fixed subspace.
 
 <code>[**basis**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   The basis for the subspace.
+:   The basis for the subspace. If this has a different device or  dtype to the DIRT object the subspace is used to construct, it  will be converted to the device and dtype of the DIRT object.
 
 <code>[**num_comp**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
 
@@ -24,7 +19,3 @@ A fixed subspace.
 <code>[**fixed_comp**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
 
 :   Whether to fix the samples from the complement subspace.
-
-<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device]{.parameter-annotation} [ = ]{.parameter-default-sep} [torch.get_default_device()]{.parameter-default}</code>
-
-:   The device to carry out computations on.

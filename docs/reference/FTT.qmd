@@ -1,12 +1,7 @@
 # FTT { #deep_tensor.FTT }
 
 ```python
-FTT(
-    basis: Basis1D,
-    tt: TT | None = None,
-    num_error_samples: int = 1000,
-    device: torch.device = torch.get_default_device(),
-)
+FTT(basis: Basis1D, tt: TT | None = None, num_error_samples: int = 1000)
 ```
 
 A functional tensor train, defined on $[-1, 1]^{d}$.
@@ -24,6 +19,10 @@ A functional tensor train, defined on $[-1, 1]^{d}$.
 <code>[**num_error_samples**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [1000]{.parameter-default}</code>
 
 :   The number of samples to use to estimate the $L^{2}$ error of  the FTT during its construction.
+
+## Notes {.doc-section .doc-section-notes}
+
+The FTT uses the same device and dtype as `basis`.
 
 ## Methods
 

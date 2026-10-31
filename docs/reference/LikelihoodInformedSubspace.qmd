@@ -10,7 +10,6 @@ LikelihoodInformedSubspace(
     eps: float = 0.01,
     initial_basis: Tensor | None = None,
     verbose: bool = True,
-    device: torch.device = torch.get_default_device(),
 )
 ```
 
@@ -50,6 +49,7 @@ A likelihood-informed subspace.
 
 :   Whether to print diagnostic information (ESS of the samples  used as part of the importance sampling estimate of the Gram  matrix, and the subspace dimension) when the subspace is  updated.
 
-<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device]{.parameter-annotation} [ = ]{.parameter-default-sep} [torch.get_default_device()]{.parameter-default}</code>
+## Notes {.doc-section .doc-section-notes}
 
-:   The device to carry out computations on.
+The subspace is stored on the device, and with the dtype, of the 
+DIRT object it is used to construct.

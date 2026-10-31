@@ -67,7 +67,7 @@ class GaussianMapping(Preconditioner):
             xs = self._mean[-dim_us:] + (us @ self._L[-dim_us:, -dim_us:].T)
             Ls = self._L.diag()[-dim_us:]
         neglogdet = -Ls.log().sum().item()
-        neglogdets = torch.full((us.shape[0],), neglogdet, device=us.device)
+        neglogdets = us.new_full((us.shape[0],), neglogdet)
         return xs, neglogdets
     
     def Q_inv(self, xs: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor]:
@@ -80,7 +80,7 @@ class GaussianMapping(Preconditioner):
             us = (xs - self._mean[-dim_xs:]) @ self._R[-dim_xs:, -dim_xs:].T
             Rs = self._R.diag()[-dim_xs:]
         neglogdet = -Rs.log().sum().item()
-        neglogdets = torch.full((xs.shape[0],), neglogdet, device=xs.device)
+        neglogdets = xs.new_full((xs.shape[0],), neglogdet)
         return us, neglogdets
     
     def grad_Q(self, us: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor, Tensor]:

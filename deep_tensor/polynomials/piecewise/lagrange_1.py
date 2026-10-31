@@ -5,7 +5,7 @@ from .piecewise import Piecewise
 
 
 # Integrals of adjacent basis functions mapped to [0, 1]
-LOCAL_MASS = torch.tensor([[2.0, 1.0], [1.0, 2.0]]) / 6.0
+LOCAL_MASS = [[2.0 / 6.0, 1.0 / 6.0], [1.0 / 6.0, 2.0 / 6.0]]
 
 
 class Lagrange1(Piecewise):
@@ -15,6 +15,12 @@ class Lagrange1(Piecewise):
     ----------
     num_elems:
         The number of elements to use.
+    device:
+        The device on which to store the basis. If not specified, the 
+        current PyTorch default device is used.
+    dtype:
+        The floating point type of the basis. If not specified, the 
+        current PyTorch default dtype is used.
 
     Notes
     -----
@@ -36,15 +42,17 @@ class Lagrange1(Piecewise):
     def __init__(
         self, 
         num_elems: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
         
         order = 1
-        Piecewise.__init__(self, order, num_elems, device)
+        Piecewise.__init__(self, order, num_elems, device=device, dtype=dtype)
         self._nodes = self._grid.clone()
         
         jac = self._elem_size / self._domain_size
-        local_mass = LOCAL_MASS.to(self._device)
+        local_mass = torch.tensor(LOCAL_MASS, **self._factory_kwargs)
         mass = self._build_mass_matrix(self._num_elems, jac, local_mass)
         self._mass_R = torch.linalg.cholesky(mass).T
 
@@ -57,7 +65,7 @@ class Lagrange1(Piecewise):
         local_mass: Tensor
     ) -> Tensor:
         """Constructs the mass matrix for a piecewise linear basis."""
-        M = torch.zeros((num_elems+1, num_elems+1), device=self._device)
+        M = torch.zeros((num_elems+1, num_elems+1), **self._factory_kwargs)
         for i in range(num_elems):
             inds = torch.tensor([i, i+1], device=self._device)
             M[inds[:, None], inds[None, :]] += local_mass * jac
@@ -65,10 +73,9 @@ class Lagrange1(Piecewise):
 
     def _eval_basis(self, ls: Tensor) -> Tensor:
         
-        ls = ls.to(self._device)
         self._check_in_domain(ls)
         
-        inds = torch.arange(ls.numel(), device=self._device)
+        inds = torch.arange(ls.numel(), device=ls.device)
         left_inds = self._get_left_hand_inds(ls)
         # Map to local (element) coordinates
         ls_local = (ls-self._grid[left_inds]) / self._elem_size
@@ -77,17 +84,16 @@ class Lagrange1(Piecewise):
         jj = torch.hstack((left_inds, left_inds+1))
         vals = torch.hstack((1.0-ls_local, ls_local))
         ps_shape = (ls.numel(), self._cardinality)
-        ps = torch.zeros(ps_shape, device=self._device)
+        ps = ls.new_zeros(ps_shape)
         ps[ii, jj] = vals
         
         return ps
     
     def _eval_basis_deriv(self, ls: Tensor) -> Tensor:
 
-        ls = ls.to(self._device)
         self._check_in_domain(ls)
         
-        inds = torch.arange(ls.numel(), device=self._device)
+        inds = torch.arange(ls.numel(), device=ls.device)
         left_inds = self._get_left_hand_inds(ls)
 
         ii = torch.hstack((inds, inds))
@@ -96,7 +102,7 @@ class Lagrange1(Piecewise):
         vals = torch.hstack((-derivs, derivs))
 
         dpdls_shape = (ls.numel(), self._cardinality)
-        dpdls = torch.zeros(dpdls_shape, device=self._device)
+        dpdls = ls.new_zeros(dpdls_shape)
         dpdls[ii, jj] = vals
         
         return dpdls

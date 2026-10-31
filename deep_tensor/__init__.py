@@ -1,8 +1,5 @@
 __version__ = "1.2.0"
 
-import torch
-torch.set_default_dtype(torch.float64)
-
 from .bridging_densities import SigmoidSmoothing, GaussianSmoothing, SingleLayer, Tempering
 from .debiasing.importance_sampling import (
     ImportanceSamplingResult,
@@ -37,8 +34,7 @@ from .subspaces import FixedSubspace, FullSpace, LikelihoodInformedSubspace
 from .target_functions import RareEventFunc, TargetFunc
 from .tools import estimate_dhell
 
-# The public API of the package. Everything else (including anything
-# imported directly from a submodule) is an implementation detail.
+# Public API
 __all__ = [
     "BoundedDomain",
     "Chebyshev1st",

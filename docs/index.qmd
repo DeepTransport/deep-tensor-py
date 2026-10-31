@@ -7,10 +7,6 @@ execute:
 
 The $\texttt{deep\_tensor}$ package contains a [PyTorch](https://pytorch.org) implementation of the deep inverse Rosenblatt transport (DIRT) algorithm introduced by @Cui2022.
 
-:::{.callout-warning}
-This package is currently in a developmental state. Some parts of the API may change without warning in future releases.
-:::
-
 # Installation
 
 $\texttt{deep\_tensor}$ can be installed using pip:
@@ -28,6 +24,33 @@ The package can then be imported using
 import deep_tensor as dt
 
 ```
+
+# Datatypes and Devices
+
+$\texttt{deep\_tensor}$ follows the PyTorch conventions for choosing the `dtype` and `device` of tensors. 
+
+The `dtype` and `device` of a DIRT approximation can be set when initialising the polynomial basis used to construct it; for example,
+
+```{python}
+
+basis = dt.Lagrange1(num_elems=30, dtype=torch.float64, device="cpu")
+
+```
+
+Alternatively, this information can be set globally; for example,
+
+```{python}
+
+torch.set_default_dtype(torch.float64)
+torch.set_default_device("cpu")
+
+```
+
+::: {.callout-important}
+## Double precision arithmetic
+
+It is advised to use double precision (`dtype=torch.float64`) when working with $\texttt{deep\_tensor}$. This will reduce the risk of encountering numerical issues when evaluating the deep Rosenblatt transport and its inverse, particularly in high dimensions.
+:::
 
 # Getting Started
 

@@ -10,15 +10,14 @@ from ...tools import check_finite
 class Spectral(Basis1D, abc.ABC):
     _weights: Tensor
 
-    def __post_init__(self, device: torch.device) -> None:
+    def __post_init__(self) -> None:
         """Forms the basis2node and node2basis operators, the 
         quadrature weights and the mass matrix for a given basis.
         """
-        self._device = device
         self._basis2node = self._eval_basis(self._nodes)
         self._node2basis = self._basis2node.T * self._weights
         self._omegas = self._eval_measure(self._nodes)
-        self._mass_R = torch.eye(self._cardinality, device=self._device)
+        self._mass_R = torch.eye(self._cardinality, **self._factory_kwargs)
         return
 
     @staticmethod

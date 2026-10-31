@@ -57,7 +57,7 @@ class UniformMapping(Preconditioner):
             lbs, dxs = self._lbs[-dim_us:], self._dxs[-dim_us:]
         xs = lbs + dxs * zs 
         neglogfx = dxs.log().sum().item()
-        neglogfxs = torch.full((num_us,), neglogfx, device=us.device)
+        neglogfxs = us.new_full((num_us,), neglogfx)
         neglogdets = self.reference.eval_potential(us)[0] - neglogfxs
         return xs, neglogdets
     
@@ -71,7 +71,7 @@ class UniformMapping(Preconditioner):
         zs = (xs - lbs) / dxs
         neglogfx = dxs.log().sum().item()
         us = self.reference.invert_cdf(zs)
-        neglogfxs = torch.full((num_xs,), neglogfx, device=xs.device)
+        neglogfxs = xs.new_full((num_xs,), neglogfx)
         neglogdets = neglogfxs - self.reference.eval_potential(us)[0]
         return us, neglogdets
     
@@ -88,7 +88,7 @@ class UniformMapping(Preconditioner):
             lbs, dxs = self._lbs[-dim_us:], self._dxs[-dim_us:]
         xs = lbs + dxs * zs
         neglogfx = dxs.log().sum().item()
-        neglogfxs = torch.full((num_us,), neglogfx, device=us.device)
+        neglogfxs = us.new_full((num_us,), neglogfx)
         neglogdets = self.reference.eval_potential(us)[0] - neglogfxs
         dxdus = self.reference.eval_pdf(us)[0] * dxs
         dxdus = torch.cat([torch.diag(dxdu)[:, None, :] for dxdu in dxdus], dim=1)

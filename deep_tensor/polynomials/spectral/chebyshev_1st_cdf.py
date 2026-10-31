@@ -12,12 +12,12 @@ class Chebyshev1stCDF(Chebyshev1st, SpectralCDF):
 
     def __init__(self, poly: Chebyshev1st, error_tol: float):
         order = 2*poly._order
-        Chebyshev1st.__init__(self, order=order, device=poly._device)
-        SpectralCDF.__init__(self, error_tol=error_tol, device=poly._device)
+        Chebyshev1st.__init__(self, order, device=poly.device, dtype=poly.dtype)
+        SpectralCDF.__init__(self, error_tol, device=poly.device, dtype=poly.dtype)
         return
     
     def _grid_measure(self, n: int) -> Tensor:
-        ls = torch.linspace(-1.0, 1.0, n, device=self._device)
+        ls = torch.linspace(-1.0, 1.0, n, **self._factory_kwargs)
         return ls
 
     def _eval_int_basis(self, ls: Tensor) -> Tensor:

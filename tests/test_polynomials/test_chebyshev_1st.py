@@ -3,7 +3,6 @@ import unittest
 import torch
 
 import deep_tensor as dt
-from deep_tensor.constants import EPS
 
 
 torch.manual_seed(0)
@@ -98,15 +97,16 @@ class TestChebyshev1st(unittest.TestCase):
         poly = dt.Chebyshev1st(order=5)
 
         ls = torch.tensor([-1.0, -0.5, 0.0, 0.5, 1.0])
+        eps = torch.finfo(ls.dtype).eps
         ws = poly._eval_measure(ls)
         logws = poly._eval_log_measure(ls)
 
         ws_true = torch.tensor([
-            torch.tensor(1.0/EPS).sqrt(),
+            torch.tensor(1.0/eps).sqrt(),
             torch.tensor(4.0/3.0).sqrt(), 
             torch.tensor(1.0), 
             torch.tensor(4.0/3.0).sqrt(), 
-            torch.tensor(1.0/EPS).sqrt(),
+            torch.tensor(1.0/eps).sqrt(),
         ]) / torch.pi
         logws_true = torch.log(ws_true)
 

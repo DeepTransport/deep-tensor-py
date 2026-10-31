@@ -3,13 +3,13 @@ from torch import Tensor
 
 from .piecewise import Piecewise
 from ..spectral.jacobi_11 import Jacobi11
-from ...constants import EPS
 from ...integration import integrate
+from ...tools import eps
 
 
 class _LagrangeRef():
     
-    def __init__(self, n: int, device: torch.device):
+    def __init__(self, n: int, device: torch.device, dtype: torch.dtype):
         """Defines the reference Lagrange basis, in the reference
         domain [0, 1].
 
@@ -27,14 +27,14 @@ class _LagrangeRef():
 
         assert n > 2, "Value of n should be greater than 2."
         
-        jacobi = Jacobi11(order=n-3)
+        jacobi = Jacobi11(order=n-3, device=device, dtype=dtype)
         
-        self._device = device
-        self._domain = torch.tensor([0.0, 1.0], device=self._device)
+        self._factory_kwargs = {"device": device, "dtype": dtype}
+        self._domain = torch.tensor([0.0, 1.0], **self._factory_kwargs)
         self._domain_size = self._domain[1] - self._domain[0]
         self._cardinality = n
-        self._es = torch.eye(n, device=self._device)
-        self._nodes = torch.zeros(self._cardinality, device=self._device)
+        self._es = torch.eye(n, **self._factory_kwargs)
+        self._nodes = torch.zeros(self._cardinality, **self._factory_kwargs)
         self._nodes[1:-1] = 0.5 * (jacobi._nodes + 1.0)
         self._nodes[-1] = 1.0
         self._compute_omegas()
@@ -46,9 +46,9 @@ class _LagrangeRef():
         """Computes the local Barycentric weights (see Berrut and 
         Trefethen, Eq. (3.2)).
         """
-        self._omega = torch.zeros(self._cardinality, device=self._device)
+        self._omega = torch.zeros(self._cardinality, **self._factory_kwargs)
         for i in range(self._cardinality):
-            mask = torch.full((self._cardinality,), True, device=self._device)
+            mask = torch.full((self._cardinality,), True, device=self._nodes.device)
             mask[i] = False
             self._omega[i] = torch.prod(self._nodes[i]-self._nodes[mask]) ** -1
         return
@@ -57,10 +57,10 @@ class _LagrangeRef():
         """Uses numerical integration to approximate the integral of 
         each basis function over the domain.
         """
-        self._weights = torch.zeros(self._cardinality, device=self._device)
+        self._weights = torch.zeros(self._cardinality, **self._factory_kwargs)
         for i in range(self._cardinality):
             f_i = lambda x: self._eval(self._es[i], x)
-            self._weights[i] = integrate(f_i, self._domain[0], self._domain[1], device=self._device)
+            self._weights[i] = integrate(f_i, self._domain[0], self._domain[1])
         return
     
     def _compute_mass(self) -> None:
@@ -68,12 +68,12 @@ class _LagrangeRef():
         (the integrals of the product of each pair of basis functions 
         over the domain).
         """
-        self._mass = torch.zeros((self._cardinality, self._cardinality), device=self._device)
+        self._mass = torch.zeros((self._cardinality, self._cardinality), **self._factory_kwargs)
         for i in range(self._cardinality):
             for j in range(i, self._cardinality):
                 e_i, e_j = self._es[i], self._es[j]
                 f_ij = lambda ls: self._eval(e_i, ls) * self._eval(e_j, ls)
-                integral = integrate(f_ij, self._domain[0], self._domain[1], device=self._device)
+                integral = integrate(f_ij, self._domain[0], self._domain[1])
                 self._mass[i, j] = self._mass[j, i] = integral
         return
 
@@ -113,6 +113,12 @@ class LagrangeP(Piecewise):
         The degree of the polynomials, $n$.
     num_elems:
         The number of elements to use.
+    device:
+        The device on which to store the basis. If not specified, the 
+        current PyTorch default device is used.
+    dtype:
+        The floating point type of the basis. If not specified, the 
+        current PyTorch default dtype is used.
 
     Notes
     -----
@@ -150,7 +156,9 @@ class LagrangeP(Piecewise):
         self, 
         order: int, 
         num_elems: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
 
         if order == 1:
@@ -158,8 +166,8 @@ class LagrangeP(Piecewise):
                    + "instead of LagrangeP.")
             raise Exception(msg)
 
-        Piecewise.__init__(self, order, num_elems, device)
-        self._local = _LagrangeRef(self._order+1, device)
+        Piecewise.__init__(self, order, num_elems, device=device, dtype=dtype)
+        self._local = _LagrangeRef(self._order+1, self._device, self._dtype)
 
         # Define Jacobian of mapping from the domain of the LagrangeRef 
         # polynomial to an element
@@ -182,13 +190,14 @@ class LagrangeP(Piecewise):
     
     @property
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     @staticmethod
     def _adjust_dls(dls: Tensor) -> Tensor:
         """Ensures that no values of the dls matrix are equal to 0."""
-        dls[(dls >= 0) & (dls.abs() < EPS)] = EPS
-        dls[(dls < 0) & (dls.abs() < EPS)] = -EPS 
+        eps_dls = eps(dls)
+        dls[(dls >= 0) & (dls.abs() < eps_dls)] = eps_dls
+        dls[(dls < 0) & (dls.abs() < eps_dls)] = -eps_dls 
         return dls
     
     def _compute_nodes(self) -> None:
@@ -199,7 +208,7 @@ class LagrangeP(Piecewise):
         """
         n_loc = self._local._cardinality
         n_nodes = self._num_elems * (n_loc-1) + 1
-        nodes = torch.zeros(n_nodes, device=self._device)
+        nodes = torch.zeros(n_nodes, **self._factory_kwargs)
         for i in range(self._num_elems):
             inds_elem = torch.arange(n_loc, device=self._device) + i * (n_loc-1)
             nodes[inds_elem] = self._grid[i] + self._elem_size * self._local._nodes    
@@ -210,7 +219,7 @@ class LagrangeP(Piecewise):
         """Computes the mass matrix and its Cholesky factor."""
         n_loc = self._local._cardinality
         mass_elem = self._local._mass * (0.5 * self._jac)
-        self._mass = torch.zeros((self._cardinality, self._cardinality), device=self._device)
+        self._mass = torch.zeros((self._cardinality, self._cardinality), **self._factory_kwargs)
         for i in range(self._num_elems):
             inds_elem = torch.arange(n_loc, device=self._device) + i * (n_loc-1)
             self._mass[inds_elem[:, None], inds_elem[None, :]] += mass_elem
@@ -221,7 +230,7 @@ class LagrangeP(Piecewise):
         """Computes the integration operator."""
         n_loc = self._local._cardinality
         weights_elem = self._local._weights * (0.5 * self._jac)
-        self._int_W = torch.zeros(self._cardinality, device=self._device)
+        self._int_W = torch.zeros(self._cardinality, **self._factory_kwargs)
         for i in range(self._num_elems):
             inds_elem = torch.arange(n_loc, device=self._device) + i * (n_loc-1)
             self._int_W[inds_elem] += weights_elem
@@ -232,7 +241,7 @@ class LagrangeP(Piecewise):
         self._check_in_domain(ls)
         
         n_ls = ls.numel()
-        ps = torch.zeros((n_ls, self._cardinality), device=self._device)
+        ps = ls.new_zeros((n_ls, self._cardinality))
         
         left_inds = self._get_left_hand_inds(ls)
         ls_local = self._map_to_element(ls, left_inds)
@@ -242,7 +251,7 @@ class LagrangeP(Piecewise):
         sum_terms = self._local._omega / dls
         ps_loc = sum_terms / sum_terms.sum(1, keepdim=True)
 
-        ii = torch.arange(n_ls, device=self._device).repeat_interleave(self._local._cardinality)
+        ii = torch.arange(n_ls, device=ls.device).repeat_interleave(self._local._cardinality)
         jj = self._elem_nodes[left_inds].flatten()
         ps[ii, jj] = ps_loc.flatten()
         return ps
@@ -252,7 +261,7 @@ class LagrangeP(Piecewise):
         self._check_in_domain(ls)
 
         n_ls = ls.numel()
-        dpdls = torch.zeros((n_ls, self._cardinality), device=self._device)
+        dpdls = ls.new_zeros((n_ls, self._cardinality))
         
         left_inds = self._get_left_hand_inds(ls)
         ls_local = self._map_to_element(ls, left_inds)
@@ -267,7 +276,7 @@ class LagrangeP(Piecewise):
         coefs_a = torch.sum(sum_terms_sq, dim=1, keepdim=True) * coefs_b.square()
 
         dpdls_loc = (coefs_a * sum_terms - coefs_b * sum_terms_sq) / self._jac
-        ii = torch.arange(n_ls, device=self._device).repeat_interleave(self._local._cardinality)
+        ii = torch.arange(n_ls, device=ls.device).repeat_interleave(self._local._cardinality)
         jj = self._elem_nodes[left_inds].flatten()
         dpdls[ii, jj] = dpdls_loc.flatten()
         return dpdls

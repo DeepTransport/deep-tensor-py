@@ -12,12 +12,12 @@ from ...tools import check_finite
 class Chebyshev2ndCDF(Chebyshev2nd, SpectralCDF):
 
     def __init__(self, poly: Legendre, error_tol: float):        
-        Chebyshev2nd.__init__(self, order=2*poly._order, device=poly._device)
-        SpectralCDF.__init__(self, error_tol, poly._device)
+        Chebyshev2nd.__init__(self, 2*poly._order, device=poly.device, dtype=poly.dtype)
+        SpectralCDF.__init__(self, error_tol, device=poly.device, dtype=poly.dtype)
         return
 
     def _grid_measure(self, n: int) -> Tensor:
-        return torch.linspace(self._domain[0], self._domain[1], n, device=self._device)
+        return torch.linspace(-1.0, 1.0, n, **self._factory_kwargs)
     
     def _eval_int_basis(self, ls: Tensor) -> Tensor:
         """Evaluates the integral of each basis function at each 

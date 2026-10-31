@@ -5,6 +5,7 @@ from torch import Tensor
 from torch.distributions.beta import Beta
 
 from .recurr import Recurr
+from ...tools import resolve_factory_kwargs
 
 
 class Jacobi11(Recurr):
@@ -12,34 +13,37 @@ class Jacobi11(Recurr):
     def __init__(
         self, 
         order: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ):
-        k = torch.arange(order+1, device=device)
+        self._device, self._dtype = resolve_factory_kwargs(device, dtype)
+        k = torch.arange(order+1, **self._factory_kwargs)
         a = (2*k+3) * (k+2) / (k+1) / (k+3)
         b = torch.zeros_like(k)
         c = (k+2)/(k+3)
         norm = ((2.0*k+3.0) * (k+2.0) / (8.0 * (k+1.0)) * (4/3)).sqrt()
-        self._device = device
-        Recurr.__init__(self, order, a, b, c, norm, self._device)
+        Recurr.__init__(self, order, a, b, c, norm)
         return
     
     @property 
     def _domain(self) -> Tensor:
-        return torch.tensor([-1.0, 1.0], device=self._device)
+        return torch.tensor([-1.0, 1.0], **self._factory_kwargs)
     
     @property
     def _constant_weight(self) -> bool:
         return False
     
     def _sample_measure(self, n: int) -> Tensor:
-        ls = Beta(2.0, 2.0).sample((n,)).to(self._device)
+        alpha = torch.tensor(2.0, **self._factory_kwargs)
+        ls = Beta(alpha, alpha).sample((n,))
         ls = (2.0 * ls) - 1.0
         return ls
     
     def _sample_measure_skip(self, n: int) -> Tensor:
         l0 = 0.5 * (self._nodes.min() - 1.0)
         l1 = 0.5 * (self._nodes.max() + 1.0)
-        ls = torch.rand(n, device=self._device) * (l1-l0) + l0
+        ls = torch.rand(n, **self._factory_kwargs) * (l1-l0) + l0
         return ls
     
     def _eval_measure(self, ls: Tensor) -> Tensor:

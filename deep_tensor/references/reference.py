@@ -7,6 +7,7 @@ from torch import Tensor
 from torch.quasirandom import SobolEngine
 
 from ..domains import Domain
+from ..tools import default_device
 
 
 logger = logging.getLogger(__name__)
@@ -179,7 +180,9 @@ class Reference(abc.ABC):
         self, 
         n: int, 
         d: int, 
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ) -> Tensor:
         r"""Generates a set of random samples.
         
@@ -189,6 +192,12 @@ class Reference(abc.ABC):
             The number of samples to draw.
         d:
             The dimension of the samples.
+        device:
+            The device on which to generate the samples. If not 
+            specified, the current PyTorch default device is used.
+        dtype:
+            The floating point type of the samples. If not specified, 
+            the current PyTorch default dtype is used.
 
         Returns
         -------
@@ -196,7 +205,7 @@ class Reference(abc.ABC):
             An $n \times d$ matrix containing the generated samples.
 
         """
-        zs = torch.rand(n, d, device=device)
+        zs = torch.rand(n, d, device=device, dtype=dtype)
         rs = self.invert_cdf(zs)
         return rs
         
@@ -204,7 +213,9 @@ class Reference(abc.ABC):
         self, 
         n: int, 
         d: int,
-        device: torch.device = torch.get_default_device()
+        *,
+        device: torch.device | str | None = None,
+        dtype: torch.dtype | None = None
     ) -> Tensor:
         r"""Generates a set of QMC samples.
         
@@ -214,6 +225,12 @@ class Reference(abc.ABC):
             The number of samples to generate.
         d: 
             The dimension of the samples.
+        device:
+            The device on which to generate the samples. If not 
+            specified, the current PyTorch default device is used.
+        dtype:
+            The floating point type of the samples. If not specified, 
+            the current PyTorch default dtype is used.
 
         Returns
         -------
@@ -221,7 +238,11 @@ class Reference(abc.ABC):
             An $n \times d$ matrix containing the generated samples.
         
         """
+        if device is None:
+            device = default_device()
+        if dtype is None:
+            dtype = torch.get_default_dtype()
         S = SobolEngine(dimension=d)
-        zs = S.draw(n).to(device)
+        zs = S.draw(n, dtype=dtype).to(device=device)
         rs = self.invert_cdf(zs)
         return rs

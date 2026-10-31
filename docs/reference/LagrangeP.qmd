@@ -4,7 +4,9 @@
 LagrangeP(
     order: int,
     num_elems: int,
-    device: torch.device = torch.get_default_device(),
+    *,
+    device: torch.device | str | None = None,
+    dtype: torch.dtype | None = None,
 )
 ```
 
@@ -19,6 +21,14 @@ Higher-order piecewise Lagrange polynomials.
 <code>[**num_elems**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
 :   The number of elements to use.
+
+<code>[**device**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.device \| str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The device on which to store the basis. If not specified, the  current PyTorch default device is used.
+
+<code>[**dtype**]{.parameter-name} [:]{.parameter-annotation-sep} [torch.dtype \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The floating point type of the basis. If not specified, the  current PyTorch default dtype is used.
 
 ## Notes {.doc-section .doc-section-notes}
 
