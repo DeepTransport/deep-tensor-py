@@ -53,11 +53,15 @@ class SingleLayer(Bridge):
         grad_neglogfus_dirt: Tensor,
         dudrs: Tensor
     ) -> Tuple[Tensor, Tensor]:
-        return self._grad_pullback(us)
+        neglogfus, grad_neglogfus = self._grad_pullback(us)
+        grad_neglogfxs = self._grad_chain(grad_neglogfus, dudrs)
+        return neglogfus, grad_neglogfxs
     
     def _grad_neglogbridge(
         self, 
         us: Tensor,
         dudrs: Tensor
     ) -> Tuple[Tensor, Tensor]:
-        return self._grad_pullback(us)
+        neglogfus, grad_neglogfus = self._grad_pullback(us)
+        grad_neglogfxs = self._grad_chain(grad_neglogfus, dudrs)
+        return neglogfus, grad_neglogfxs

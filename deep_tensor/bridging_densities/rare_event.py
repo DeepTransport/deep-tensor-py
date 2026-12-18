@@ -43,7 +43,6 @@ class SmoothedIndicator(Bridge, abc.ABC):
         gammas, 
         betas
     ) -> Tuple[Dict[int, float], Dict[int, float]]:
-        # TODO: this could be tidied up.
 
         if isinstance(gammas, Tensor):
             gammas = gammas.tolist()
@@ -182,6 +181,7 @@ class SmoothedIndicator(Bridge, abc.ABC):
         neglogfus_dirt: Tensor,
         grad_neglogfus_dirt: Tensor | None
     ) -> Tuple[Tensor, Tensor]:
+        
         k = self._num_layers
         neglogweights = self._eval_neglogweights_aratio(
             neglogref_us, 
@@ -189,12 +189,10 @@ class SmoothedIndicator(Bridge, abc.ABC):
             Fs, 
             neglogfus_dirt
         )
+
         # Compute gradient of indicator function w.r.t. u
-        # TODO: wrap this into its own function.
-        # TODO: figure out whether I need to do any post-processing here..
         grad_negloginds = self._grad_neglogsmoothind(self._gammas[k], Fs)[1]
         grad_negloginds_p = self._grad_neglogsmoothind(self._gammas[k-1], Fs)[1]
-        # grad_negloginds = self._grad_neglogsmoothind(self._gammas[k], Fs)[1]
         grad_negloginds = grad_negloginds[:, None] * dFdus
         grad_negloginds_p = grad_negloginds_p[:, None] * dFdus
 
@@ -265,7 +263,6 @@ class SmoothedIndicator(Bridge, abc.ABC):
         neglogfus_dirt: Tensor
     ) -> Tensor:
         
-        # TODO: wrap this into a function.
         if not self._initialised:
             raise Exception("Need to call self.initialise().")
         
@@ -297,8 +294,6 @@ class SmoothedIndicator(Bridge, abc.ABC):
                 "must be passed in."
             )
             raise Exception(msg)
-
-        # TODO: finite difference check on this output!!
         
         # TODO: the naming for eval_potential could be split into 
         # a function of the same name and grad_potential... it probably
@@ -347,8 +342,6 @@ class SmoothedIndicator(Bridge, abc.ABC):
         us: Tensor, 
         dudrs: Tensor 
     ) -> Tuple[Tensor, Tensor]:
-
-        # TODO: finite difference check on this output!!
 
         neglogref_us, grad_neglogref_us = self._reference._eval_potential_unnormalised(us)
         neglogfus, grad_neglogfus, Fs, dFdus = self._grad_pullback_split(us)
@@ -492,7 +485,7 @@ class SigmoidSmoothing(SmoothedIndicator):
     
     def _neglogsmoothind(self, gamma: float, Fs: Tensor) -> Tensor:
         lsfs = self._target_func._threshold - Fs  # type: ignore
-        # softplus avoids overflow of exp(gamma * lsfs) for large gamma
+        # Evaluate numerically stable sigmoid
         neglogsigmoids = torch.nn.functional.softplus(gamma * lsfs)
         return neglogsigmoids
 
@@ -553,16 +546,13 @@ class GaussianSmoothing(SmoothedIndicator):
     """
 
     def _neglogsmoothind(self, gamma: float, Fs: Tensor) -> Tensor:
-        lsfs = self._target_func._threshold - Fs  # type: ignore
-        neglogtanhs = math.log(2.0) - torch.log1p(torch.erf(-gamma*lsfs))
-        return neglogtanhs
-    
+        xs = math.sqrt(2.0) * gamma * (Fs - self._target_func._threshold)  # type: ignore
+        neglogcdfs = -torch.special.log_ndtr(xs)
+        return neglogcdfs
+
     def _grad_neglogsmoothind(self, gamma: float, Fs: Tensor) -> Tuple[Tensor, Tensor]:
-        lsfs = self._target_func._threshold - Fs
-        neglogpdfs = (
-            lsfs**2 * gamma**2 
-            + 0.5*torch.log(torch.pi / (torch.tensor(gamma, device=Fs.device, dtype=Fs.dtype)**2))
-        )
-        neglogcdfs = self._neglogsmoothind(gamma, Fs)
-        grad_neglogcdfs = -torch.exp(neglogcdfs - neglogpdfs)
+        xs = math.sqrt(2.0) * gamma * (Fs - self._target_func._threshold)  # type: ignore
+        neglogcdfs = -torch.special.log_ndtr(xs)
+        logpdfs = -0.5 * xs.square() - 0.5 * math.log(2.0 * math.pi)
+        grad_neglogcdfs = -math.sqrt(2.0) * gamma * torch.exp(logpdfs + neglogcdfs)
         return neglogcdfs, grad_neglogcdfs

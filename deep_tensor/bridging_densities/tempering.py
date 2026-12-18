@@ -242,8 +242,6 @@ class Tempering(Bridge):
             )
             raise Exception(msg)
         
-        # TODO: finite difference check on the output!!
-        
         neglogref_rs, grad_neglogref_rs = self._reference._eval_potential_unnormalised(rs)
         neglogref_us, grad_neglogref_us = self._reference._eval_potential_unnormalised(us)
 
