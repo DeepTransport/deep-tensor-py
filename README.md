@@ -14,43 +14,38 @@ This package contains a [PyTorch](https://pytorch.org) implementation of the dee
 
 To install the package, use pip:
 
-```{python}
+```python
 pip install deep-tensor-py
 ```
 
 The package can then be imported using
 
-```{python}
+```python
 import deep_tensor as dt
 ```
 
 # Datatypes and Devices
 
-$\texttt{deep\_tensor}$ follows the PyTorch conventions for choosing the `dtype` and `device` of tensors. 
+$\texttt{deep\\\_tensor}$ follows the PyTorch conventions for choosing the `dtype` and `device` of tensors. 
 
 The `dtype` and `device` of a DIRT approximation can be set when initialising the polynomial basis used to construct it. For example:
 
-```{python}
-
+```python
 basis = dt.Lagrange1(num_elems=30, dtype=torch.float64, device="cpu")
-
 ```
 
 Alternatively, this information can be set globally. For example:
 
-```{python}
-
+```python
 torch.set_default_dtype(torch.float64)
 torch.set_default_device("cpu")
-
 ```
 
 ## Examples and Documentation
 
 The following code snippet, from the package paper (*link to be added shortly*) provides a self-contained example in which `deep_tensor` is used to approximate and sample from a two-dimensional distribution.
 
-```{python}
-
+```python
 import torch
 import deep_tensor as dt
 
@@ -92,7 +87,6 @@ xs, neglogfxs_dirt = dirt.eval_irt(rs)
 # Evaluate the target density at each sample and compute the importance weights
 neglogfxs_true = eval_neglogfx(xs)
 res = dt.run_importance_sampling(neglogfxs_dirt, neglogfxs_true)
-
 ```
 
 Additional examples and documentation are available on the package [website](https://deeptransport.github.io/deep-tensor-py/).
