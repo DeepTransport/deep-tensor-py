@@ -26,7 +26,7 @@ import deep_tensor as dt
 
 # Datatypes and Devices
 
-$\texttt{deep\\\_tensor}$ follows the PyTorch conventions for choosing the `dtype` and `device` of tensors. 
+`deep_tensor` follows the PyTorch conventions for choosing the `dtype` and `device` of tensors. 
 
 The `dtype` and `device` of a DIRT approximation can be set when initialising the polynomial basis used to construct it. For example:
 
@@ -59,9 +59,9 @@ def eval_neglogfx(xs: torch.Tensor) -> torch.Tensor:
 
 target_func = dt.TargetFunc(eval_neglogfx)
 
-# Define a reference density and preconditioning mapping. The target density can be expressed 
-# as the product of the unit normal density and an additional function, so an identity mapping
-# is appropriate here.
+# Define a reference density and preconditioning mapping. The target density can be 
+# expressed as the product of the unit normal density and an additional function, so 
+# an identity mapping is appropriate here.
 reference = dt.GaussianReference()
 preconditioner = dt.IdentityMapping(dim=2, reference=reference)
 
