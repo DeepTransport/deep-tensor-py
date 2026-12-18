@@ -515,8 +515,6 @@ class DIRT():
         rs_red = self._subspaces[i]._eval_coef2red(rs_red)
 
         rs_comp = self._subspaces[i]._eval_coef2comp(us_comp)
-        # TODO: check what happens here when there is no reduced subspace.
-        # TODO: figure out whether this should be the (normalised) reference density..
         neglogfrs_comp = self.reference.eval_potential(us_comp)[0]
 
         rs = rs_red + rs_comp 
@@ -582,16 +580,15 @@ class DIRT():
         rs_red = self._subspaces[i]._eval_red2coef(rs)
         rs_comp = self._subspaces[i]._eval_comp2coef(rs)
 
-        # TEMP
         rs_red = self.reference._project_to_domain(rs_red)
-        rs_comp = self.reference._project_to_domain(rs_comp) # is this needed..?
+        rs_comp = self.reference._project_to_domain(rs_comp)
 
         zs_red = self.reference.eval_cdf(rs_red)[0]
         ws_red, neglogfus_red = self._sirts[i]._eval_irt(zs_red, subset)
         us_red = self._subspaces[i]._eval_coef2red(ws_red)
         
         us_comp = self._subspaces[i]._eval_coef2comp(rs_comp)
-        neglogfus_comp = self.reference.eval_potential(rs_comp)[0] # should this just be regular unit norm..?
+        neglogfus_comp = self.reference.eval_potential(rs_comp)[0]
 
         us = us_red + us_comp
         neglogfus = neglogfus_red + neglogfus_comp
