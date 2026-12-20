@@ -10,7 +10,7 @@
 
 This package contains a [PyTorch](https://pytorch.org) implementation of the deep inverse Rosenblatt transport (DIRT) algorithm introduced by Cui and Dolgov [[1](#1)].
 
-## Installation
+# Installation
 
 To install the package, use pip:
 
@@ -41,11 +41,11 @@ torch.set_default_dtype(torch.float64)
 torch.set_default_device("cpu")
 ```
 
-## Examples and Documentation
+# Examples and Documentation
 
 Examples and documentation are available on the package [website](https://deeptransport.github.io/deep-tensor-py/).
 
-## References
+# References
 
 [<a id="1">1</a>] 
 Cui, T and Dolgov, S (2022). 
