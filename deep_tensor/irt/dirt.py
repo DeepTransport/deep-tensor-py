@@ -10,11 +10,14 @@ from .sirt import SIRT, SUBSET2DIRECTION
 from ..bridging_densities import Bridge, Tempering
 from ..ftt import Direction, FTT
 from ..preconditioners import Preconditioner
-from ..references import GaussianReference, Reference
+from ..references import GaussianReference, Reference, UniformReference
 from ..subspaces import Subspace, FullSpace
 from ..target_functions import TargetFunc
 from ..tools.printing import dirt_info, format_time
 from ..tools import estimate_dhell
+
+
+LOG2PI = math.log(2.0*math.pi)
 
 
 class DIRT():
@@ -208,11 +211,46 @@ class DIRT():
         self._bridge._num_layers = value 
         return
 
+    # @property
+    # def log_z(self) -> float:
+        # if not self._sirts.keys():
+            # return 0.0
+        # return sum([math.log(self._sirts[k]._z) for k in self._sirts])
+
     @property
     def log_z(self) -> float:
+
         if not self._sirts.keys():
             return 0.0
-        return sum([math.log(self._sirts[k]._z) for k in self._sirts])
+
+        if isinstance(self.reference, UniformReference):
+            if self._ratio_type == "eratio":
+                return math.log(self._sirts[self.num_layers-1]._z)
+            return sum([math.log(self._sirts[k]._z) for k in self._sirts])
+
+        # Correct estimate arising from use of unnormalised Gaussian 
+        # reference distribution, and possibly dimension reduction 
+        log_z = 0.0
+        if self._ratio_type == "eratio":
+            dim_red = self._subspaces[self.num_layers-1]._dim_red
+            log_z += (
+                # Normalising constant for final DIRT layer
+                math.log(self._sirts[self.num_layers-1]._z)
+                # Unnormalised reference correction
+                - 0.5 * self.dim * LOG2PI
+                # Dimension reduction correction
+                - (0.5 * dim_red - 0.5 * self.dim) * LOG2PI
+            )
+        elif self._ratio_type == "aratio":
+            log_z = sum([math.log(self._sirts[k]._z) for k in self._sirts])
+            # Unnormalised reference correction
+            log_z -= (self.num_layers-1) * 0.5 * self.dim * LOG2PI
+            # Dimension reduction correction
+            for k in range(self.num_layers):
+                dim_red_k = self._subspaces[k]._dim_red
+                log_z -= (0.5 * dim_red_k - 0.5 * self.dim) * LOG2PI
+
+        return log_z
 
     @property 
     def subspace_dims(self) -> List:
