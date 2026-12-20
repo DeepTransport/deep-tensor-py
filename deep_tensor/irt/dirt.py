@@ -211,12 +211,6 @@ class DIRT():
         self._bridge._num_layers = value 
         return
 
-    # @property
-    # def log_z(self) -> float:
-        # if not self._sirts.keys():
-            # return 0.0
-        # return sum([math.log(self._sirts[k]._z) for k in self._sirts])
-
     @property
     def log_z(self) -> float:
 
@@ -236,11 +230,12 @@ class DIRT():
             log_z += (
                 # Normalising constant for final DIRT layer
                 math.log(self._sirts[self.num_layers-1]._z)
-                # Unnormalised reference correction
-                - 0.5 * self.dim * LOG2PI
                 # Dimension reduction correction
                 - (0.5 * dim_red - 0.5 * self.dim) * LOG2PI
             )
+            if self.num_layers > 1:
+                # Unnormalised reference correction
+                log_z -= 0.5 * self.dim * LOG2PI
         elif self._ratio_type == "aratio":
             log_z = sum([math.log(self._sirts[k]._z) for k in self._sirts])
             # Unnormalised reference correction
