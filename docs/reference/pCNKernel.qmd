@@ -6,7 +6,7 @@ pCNKernel(
     dirt: DIRT,
     ys: Tensor | None = None,
     subset: str = 'first',
-    dt: float = 10.0,
+    dt: float = 2.0,
 )
 ```
 
@@ -30,7 +30,7 @@ The preconditioned Crank-Nicolson proposal.
 
 :   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$ variables  (`subset='first'`) or the last $k$ variables (`subset='last'`).
 
-<code>[**dt**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [10.0]{.parameter-default}</code>
+<code>[**dt**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [2.0]{.parameter-default}</code>
 
 :   pCN stepsize, $\Delta t$. If this is not specified, a value of  $\Delta t = 2$ (independence sampler) will be used.
 

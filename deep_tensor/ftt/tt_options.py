@@ -24,8 +24,8 @@ class TTOptions():
         cores. Can be `'maxvol'` [@Goreinov2010] or `'deim'` 
         [@Chaturantabut2010].
     max_als:
-        The maximum number of ALS iterations to be carried out during 
-        the FTT construction.
+        The maximum number of alternating least squares (ALS) 
+        iterations to be carried out during the TT construction.
     init_rank:
         The initial rank of each tensor core.
     kick_rank:
@@ -51,7 +51,7 @@ class TTOptions():
         $$
     tol_l2_error:
         A stopping tolerance based on the estimated $L^{2}$ error of 
-        the target function.
+        the approximation to the target function.
     
     """
     

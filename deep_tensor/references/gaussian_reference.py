@@ -16,7 +16,8 @@ class GaussianReference(SymmetricReference):
     Parameters
     ----------
     domain:
-        The domain on which the density is defined in each dimension.
+        The domain on which the density is defined in each dimension. 
+        The default is `BoundedDomain([-4.0, 4.0])`.
     
     """
     

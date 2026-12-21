@@ -639,10 +639,15 @@ class TT():
         ----------
         tol:
             The tolerance to use when applying truncated SVD to round 
-            each core.
+            each core. If `tol=None`, the value of `tol_svd` in the 
+            `TTOptions` object used to initialise the TT factorisation 
+            (default 0.0) will be used.
         max_rank:
-            The maximum allowable rank of each tensor core.
-            
+            The maximum allowable rank of each tensor core. If 
+            `max_rank=None`, the value of `max_rank` in the `TTOptions` 
+            object used to initialise the TT factorisation (default 20) 
+            will be used.
+        
         """
 
         if tol is None:

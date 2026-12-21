@@ -75,8 +75,8 @@ Applies double rounding to get back to the starting direction.
 
 <code>[**tol**]{.parameter-name} [:]{.parameter-annotation-sep} [float \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The tolerance to use when applying truncated SVD to round  each core.
+:   The tolerance to use when applying truncated SVD to round  each core. If `tol=None`, the value of `tol_svd` in the  `TTOptions` object used to initialise the TT factorisation  (default 0.0) will be used.
 
 <code>[**max_rank**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The maximum allowable rank of each tensor core.
+:   The maximum allowable rank of each tensor core. If  `max_rank=None`, the value of `max_rank` in the `TTOptions`  object used to initialise the TT factorisation (default 20)  will be used.

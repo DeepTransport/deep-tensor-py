@@ -56,7 +56,7 @@ class pCNKernel(Kernel):
         dirt: DIRT, 
         ys: Tensor | None = None,
         subset: str = "first",
-        dt: float = 10.0
+        dt: float = 2.0
     ):
         
         if not isinstance(dirt.reference, GaussianReference):

@@ -26,9 +26,10 @@ class Tempering(Bridge):
     It is possible to provide this class with a set of $\beta$ values to 
     use. If these are not provided, they will be determined 
     automatically by finding the largest possible $\beta$, at each 
-    iteration, such that the ESS of a reweighted set of samples 
-    distributed according to (a TT approximation to) the previous 
-    bridging density does not fall below a given value. 
+    iteration, such that the effective sample size (ESS) of a 
+    reweighted set of samples distributed according to (a TT 
+    approximation to) the previous bridging density does not fall below 
+    a given value. 
 
     Parameters
     ----------
@@ -212,8 +213,7 @@ class Tempering(Bridge):
         
         if not self._initialised:
             raise Exception("Need to call self.initialise().")
-        # TEMP (change back to regular at some point, I think otherwise 
-        # there will be issues with the normalising constant)
+
         neglogref_rs = self._reference._eval_potential_unnormalised(rs)[0]
         neglogref_us = self._reference._eval_potential_unnormalised(us)[0]
         neglogfus = self._eval_pullback(us)

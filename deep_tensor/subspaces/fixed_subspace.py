@@ -16,9 +16,10 @@ class FixedSubspace(Subspace):
     Parameters
     ----------
     basis:
-        The basis for the subspace. If this has a different device or 
-        dtype to the DIRT object the subspace is used to construct, it 
-        will be converted to the device and dtype of the DIRT object.
+        A $d \times r$ matrix with orthonormal columns which provide a 
+        basis for the subspace. If this has a different device or dtype 
+        to the DIRT object the subspace is used to construct, it will 
+        be converted to the device and dtype of the DIRT object.
     num_comp:
         The number of samples from the complement subspace to use when 
         evaluating the profile function.

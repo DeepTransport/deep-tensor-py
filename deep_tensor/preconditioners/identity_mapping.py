@@ -45,7 +45,7 @@ class IdentityMapping(Preconditioner):
         return xs, neglogdets
     
     @staticmethod 
-    def grad_Q(us: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor, Tensor]:
+    def jac_Q(us: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor, Tensor]:
         num_us, dim_us = us.shape
         neglogdets = us.new_zeros((num_us,))
         dxdus = torch.eye(dim_us, device=us.device, dtype=us.dtype)[:, None, :].repeat(1, num_us, 1)

@@ -46,25 +46,26 @@ def compute_autocorrelations(xs: Tensor) -> Tensor:
 
 
 def estimate_iact(xs: Tensor) -> Tensor:
-    """Estimate the integrated autocorrelation times of a simulated Markov chain.
+    r"""Estimates the integrated autocorrelation times of a simulated Markov chain.
+
+    Estimates are constructed using the monotone sequence estimator of 
+    @Geyer2011.
     
     Parameters
     ----------
     xs:
-        A num_steps * num_params matrix containing the simulated Markov 
+        A `num_steps` $\times$ `num_params` matrix containing the simulated Markov 
         chain.
 
     Returns
     -------
     taus:
-        A vector containing the estimates of the IACT for each 
-        parameter.
-    
-    References
-    ----------
-    https://mc-stan.org/docs/2_19/reference-manual/effective-sample-size-section.html
+        A vector containing the estimates of the IACT for each parameter.
 
     """
+
+    # See also:
+    # https://mc-stan.org/docs/2_19/reference-manual/effective-sample-size-section.html
 
     taus = xs.new_zeros(xs.shape[1])
 

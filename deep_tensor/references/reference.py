@@ -14,7 +14,14 @@ logger = logging.getLogger(__name__)
 
 
 class Reference(abc.ABC):
-    """Parent class for all one-dimensional reference distributions."""
+    """Parent class for all product-form reference distributions.
+    
+    Parameters
+    ----------
+    domain:
+        The domain the reference distribution is defined on.
+    
+    """
 
     def __init__(self, domain: Domain):
         self._domain = domain
@@ -22,13 +29,13 @@ class Reference(abc.ABC):
 
     @abc.abstractmethod
     def eval_cdf(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
-        """Evaluates the CDF and PDF (i.e., the gradient of the CDF) of 
+        r"""Evaluates the CDF and PDF (i.e., the gradient of the CDF) of 
         the reference distribution at a set of values.
         
         Parameters
         ----------
         rs:
-            A matrix or vector containing a samples from the reference 
+            A matrix or vector containing samples from the reference 
             density.
             
         Returns
@@ -36,18 +43,17 @@ class Reference(abc.ABC):
         zs:
             A matrix or vector of the same dimension as rs, containing 
             the CDF of the reference density evaluated at each element 
-            of rs.
+            of `rs`.
         dzdrs:
             A matrix or vector of the same dimension as rs, containing 
-            the PDF of the reference density evaluated at each element 
-            of rs.
+            the reference density evaluated at each element of `rs`.
         
         """
         pass 
     
     @abc.abstractmethod
     def eval_pdf(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
-        """Evaluates the PDF and gradient of the PDF of the reference 
+        r"""Evaluates the PDF and gradient of the PDF of the reference 
         distribution at a set of values.
         
         Parameters
@@ -59,20 +65,20 @@ class Reference(abc.ABC):
         Returns
         -------
         pdfs:
-            A matrix or vector of the same dimension as rs, containing 
-            the PDF of the reference density evaluated at each element 
-            of rs.
+            A matrix or vector of the same dimension as `rs`, 
+            containing the reference density evaluated at each element 
+            of `rs`.
         grad_pdfs:
-            A matrix or vector of the same dimension as rs, containing 
-            the gradient of the PDF of the reference density evaluated 
-            at each element of rs.
+            A matrix or vector of the same dimension as `rs`, 
+            containing the gradient of the reference density evaluated 
+            at each element of `rs`.
         
         """
         pass
     
     @abc.abstractmethod
     def invert_cdf(self, zs: Tensor) -> Tensor:
-        """Returns the values of the reference distribution 
+        r"""Returns the values of the reference distribution 
         corresponding to a set of points on the CDF.
         
         Parameters
@@ -84,34 +90,34 @@ class Reference(abc.ABC):
         Returns
         -------
         rs:
-            A matrix or vector of the same dimension as zs, containing 
+            A matrix or vector of the same dimension as `zs`, containing 
             the points from the reference density corresponding to each 
-            element of zs.
+            element of `zs`.
         
         """
         pass
     
     @abc.abstractmethod
     def eval_potential(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
-        """Evaluates the potential function (i.e., negative logarithm) 
+        r"""Evaluates the potential function (i.e., negative logarithm) 
         and the gradient of the potential function of the reference at 
         a set of points.
 
         Parameters
         ----------
         rs:
-            An n * d matrix containing points at which to evaluate the 
+            An $n \times d$ matrix containing points at which to evaluate the 
             potential function and its gradient.
 
         Returns
         -------
         neglogrefs:
-            An n-dimensional vector containing the potential function 
-            evaluated at each sample in rs.
+            An $n$-dimensional vector containing the potential function 
+            evaluated at each sample in `rs`.
         grad_neglogrefs:
-            An n * d matrix where each row contains the gradient of the 
-            potential function evaluated at the corresponding sample in 
-            rs.
+            An $n \times d$ matrix where each row contains the gradient 
+            of the potential function evaluated at the corresponding 
+            sample in `rs`.
         
         """
         pass

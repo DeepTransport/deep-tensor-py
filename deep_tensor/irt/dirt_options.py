@@ -20,7 +20,7 @@ class DIRTOptions():
         layer of the DIRT. 
     num_error_samples:
         The number of samples used to estimate the Hellinger distance 
-        between each bridging density and its DIRT approximation, (and 
+        between each bridging density and its DIRT approximation (and 
         to choose the parameters of each bridging density, if these are 
         being chosen adaptively).
     num_error_samples_ratio:

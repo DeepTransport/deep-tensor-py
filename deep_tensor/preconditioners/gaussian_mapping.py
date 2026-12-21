@@ -18,14 +18,20 @@ class GaussianMapping(Preconditioner):
     Parameters
     ----------
     mean:
-        The mean of the target Gaussian density.
+        A $d$-dimensional vector representing the mean of the target 
+        Gaussian density.
     cov:
-        The covariance matrix of the target Gaussian density.
+        A $d \times d$ matrix representing the covariance of the target 
+        Gaussian density.
     reference:
         The reference density. If this is not specified, it will be set 
         to the unit Gaussian density with support on $[-4, 4]^{d}$.
     diag:
         Whether `cov` is a diagonal matrix.
+    
+    Notes
+    -----
+    This preconditioner must be used with a `GaussianReference`.
 
     """
 
@@ -83,7 +89,7 @@ class GaussianMapping(Preconditioner):
         neglogdets = xs.new_full((xs.shape[0],), neglogdet)
         return us, neglogdets
     
-    def grad_Q(self, us: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor, Tensor]:
+    def jac_Q(self, us: Tensor, subset: str = "first") -> Tuple[Tensor, Tensor, Tensor]:
         self._check_subset(subset)
         num_us, dim_us = us.shape
         xs, neglogdets = self.Q(us, subset)

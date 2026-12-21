@@ -14,15 +14,15 @@ Estimates the Hellinger distance between two (unnormalised) densities.
 
 <code>[**neglogfxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An n-dimensional vector containing evaluations of the negative  logarithm of the first (possibly unnormalised) density.
+:   An $n$-dimensional vector containing evaluations of the  negative logarithm of the first (possibly unnormalised)  density.
 
 <code>[**negloggxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An n-dimensional vector containing evaluations of the negative  logarithm of the second (possibly unnormalised) density.
+:   An $n$-dimensional vector containing evaluations of the  negative logarithm of the second (possibly unnormalised)  density.
 
 <code>[**negloghxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   An n-dimensional vector containing evaluations of the negative  logarithm of the (normalised) importance density. If this is  not supplied, instead neglogfxs will be assumed to be draws  from the (normalised) importance density.
+:   An $n$-dimensional vector containing evaluations of the  negative logarithm of the (normalised) importance density. If  this is not supplied, instead neglogfxs will be assumed to  correspond to draws from the (normalised) importance density.
 
 ## Returns {.doc-section .doc-section-returns}
 

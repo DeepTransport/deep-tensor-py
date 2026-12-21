@@ -30,7 +30,7 @@ Runs the MCMC sampler.
 
 <code>[**r0s**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n \times d$ matrix (where n denotes the number of  chains to run) containing the starting point for each chain  (in the domain of the reference distribution).
+:   An $n \times d$ matrix (where $n$ denotes the number of  chains to run) containing the starting point for each chain  (in the domain of the reference distribution).
 
 <code>[**num_steps**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
@@ -38,4 +38,10 @@ Runs the MCMC sampler.
 
 <code>[**num_warmup**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
 
-:   The number of warmup (also referred to as burn-in) steps to  take for each chain. These corresponding states are  discarded from the results.
+:   The number of warm-up (also referred to as burn-in) steps  to take for each chain. These corresponding states are  discarded from the results.
+
+#### Returns {.doc-section .doc-section-returns}
+
+<code>[**res**]{.parameter-name} [:]{.parameter-annotation-sep} [MCMCResult]{.parameter-annotation}</code>
+
+:   An `MCMCResult` object containing the simulated Markov  chain.

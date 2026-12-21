@@ -207,7 +207,7 @@ class Bridge(abc.ABC):
         """Evaluates the pullback of the target density under the 
         preconditioning mapping, and its gradient.
         """
-        xs, neglogdets, dxdus = self._preconditioner.grad_Q(us)
+        xs, neglogdets, dxdus = self._preconditioner.jac_Q(us)
         neglogfxs, grad_neglogfxs = self._target_func._grad_func(xs)
         neglogfus = neglogfxs + neglogdets
         grad_neglogfus = self._grad_chain(grad_neglogfxs, dxdus)

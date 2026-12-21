@@ -4,20 +4,19 @@
 estimate_iact(xs: Tensor)
 ```
 
-Estimate the integrated autocorrelation times of a simulated Markov chain.
+Estimates the integrated autocorrelation times of a simulated Markov chain.
+
+Estimates are constructed using the monotone sequence estimator of 
+@Geyer2011.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
 <code>[**xs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A num_steps * num_params matrix containing the simulated Markov  chain.
+:   A `num_steps` $\times$ `num_params` matrix containing the simulated Markov  chain.
 
 ## Returns {.doc-section .doc-section-returns}
 
 <code>[**taus**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A vector containing the estimates of the IACT for each  parameter.
-
-## References {.doc-section .doc-section-references}
-
-https://mc-stan.org/docs/2_19/reference-manual/effective-sample-size-section.html
+:   A vector containing the estimates of the IACT for each parameter.

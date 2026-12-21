@@ -16,7 +16,7 @@ function.
 
 <code>[**gammas**]{.parameter-name} [:]{.parameter-annotation-sep} [Sequence \| Tensor \| float]{.parameter-annotation}</code>
 
-:   A sequence of values, $\{\gamma_{k}\}_{k=1}^{N}$, which define  the sigmoid functions.
+:   A sequence of values, $\{\gamma_{k}\}_{k=1}^{N}$, which define  the Gaussian CDFs to be used.
 
 <code>[**betas**]{.parameter-name} [:]{.parameter-annotation-sep} [Sequence \| Tensor \| float]{.parameter-annotation} [ = ]{.parameter-default-sep} [1.0]{.parameter-default}</code>
 
@@ -32,7 +32,7 @@ $$
 $$
 In the above, $\theta$ denotes a set of parameters with density 
 $\pi(\cdot)$, $F(\cdot)$ denotes the system response function, and 
-$z$ denotes a (scalar--valued) rare event threshold.
+$z$ denotes a (scalar-valued) rare event threshold.
 
 The intermediate densities generated using this approach take the 
 form [@Cui2023]

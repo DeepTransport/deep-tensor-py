@@ -137,7 +137,7 @@ class SmoothedIndicator(Bridge, abc.ABC):
         self._check_grad()
         self._target_func: RareEventFunc
 
-        xs, neglogdets, dxdus = self._preconditioner.grad_Q(us)
+        xs, neglogdets, dxdus = self._preconditioner.jac_Q(us)
         neglogfxs, grad_neglogfxs, Fs, dFdxs = self._target_func._grad_func(xs)
         neglogfus = neglogfxs + neglogdets
         
@@ -506,7 +506,7 @@ class GaussianSmoothing(SmoothedIndicator):
     ----------
     gammas:
         A sequence of values, $\{\gamma_{k}\}_{k=1}^{N}$, which define 
-        the sigmoid functions.
+        the Gaussian CDFs to be used.
     betas:
         A sequence of values, $\{\beta_{k}\}_{k=1}^{N}$, to use to 
         temper the density of the parameter. If these are not provided, 
@@ -523,7 +523,7 @@ class GaussianSmoothing(SmoothedIndicator):
     $$
     In the above, $\theta$ denotes a set of parameters with density 
     $\pi(\cdot)$, $F(\cdot)$ denotes the system response function, and 
-    $z$ denotes a (scalar--valued) rare event threshold.
+    $z$ denotes a (scalar-valued) rare event threshold.
     
     The intermediate densities generated using this approach take the 
     form [@Cui2023]

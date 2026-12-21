@@ -11,7 +11,7 @@ def run_independence_sampler(
 ) -> MCMCResult:
     r"""Runs an independence Metropolis-Hastings sampler.
     
-    Runs an independence Metropolis-Hastings sampler which uses a dirt 
+    Runs an independence Metropolis-Hastings sampler which uses a DIRT 
     density as a proposal.
 
     Parameters

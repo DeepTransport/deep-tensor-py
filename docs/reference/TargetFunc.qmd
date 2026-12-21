@@ -22,4 +22,4 @@ The negative logarithm of a density function to be approximated.
 
 <code>[**vectorised**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
 
-:   Whether the `neglogfx` and `grad_neglogfx` accept multiple sets  of parameters.
+:   Whether `neglogfx` and `grad_neglogfx` accept multiple sets of  parameters.

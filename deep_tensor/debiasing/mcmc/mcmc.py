@@ -96,12 +96,7 @@ class MCMCResult(object):
     Notes
     -----
     The IACT for each parameter is estimated using the monotone 
-    sequence estimator outlined by Geyer (2011).
-
-    References
-    ----------
-    Geyer, CJ (2011). *[Introduction to Markov chain Monte Carlo](https://doi.org/10.1201/b10905)*. 
-    In: Handbook of Markov Chain Monte Carlo 3--48.
+    sequence estimator outlined in @Geyer2011.
     
     """
     def __init__(self, chain: MarkovChain):
@@ -139,22 +134,28 @@ class MCMC(object):
         r0s: Tensor, 
         num_steps: int,
         num_warmup: int = 0
-    ):
+    ) -> MCMCResult:
         r"""Runs the MCMC sampler.
         
         Parameters
         ----------
         r0s:
-            An $n \times d$ matrix (where n denotes the number of 
+            An $n \times d$ matrix (where $n$ denotes the number of 
             chains to run) containing the starting point for each chain 
             (in the domain of the reference distribution).
         num_steps:
             The number of steps to run each chain for (excluding 
             warm-up steps).
         num_warmup: 
-            The number of warmup (also referred to as burn-in) steps to 
-            take for each chain. These corresponding states are 
+            The number of warm-up (also referred to as burn-in) steps 
+            to take for each chain. These corresponding states are 
             discarded from the results.
+
+        Returns
+        -------
+        res:
+            An `MCMCResult` object containing the simulated Markov 
+            chain.
         
         """
         

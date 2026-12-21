@@ -42,7 +42,7 @@ class DIRT():
         An object used to generate the ratio functions to approximate 
         at each layer of the DIRT construction.
     subspace:
-        A (low-dimensional) subpace within which to construct each 
+        A (low-dimensional) subspace within which to construct each 
         layer of the DIRT.
     options: 
         Options which control the DIRT construction process.
@@ -72,7 +72,8 @@ class DIRT():
         purposes.
     num_eval:
         The total number of evaluations of the target density made 
-        during DIRT construction.
+        during DIRT construction, including evaluations made for 
+        diagnostic purposes.
     num_grad:
         The number of evaluations of the gradient of the target density 
         made during DIRT construction.
@@ -1112,7 +1113,8 @@ class DIRT():
         -------
         neglogfxs:
             An $n$-dimensional vector containing the potential function
-            of the target density evaluated at each element in `xs`.
+            of the DIRT approximation to the target density evaluated 
+            at each element in `xs`.
 
         """
         neglogfxs = self.eval_rt(xs, subset, num_layers)[1]
@@ -1134,8 +1136,8 @@ class DIRT():
         Parameters
         ----------
         xs:
-            An $n \times k$ matrix containing a set of samples drawn 
-            from the DIRT approximation to the target density.
+            An $n \times k$ matrix containing a set of samples from the 
+            approximation domain.
         subset: 
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
@@ -1192,7 +1194,7 @@ class DIRT():
         -------
         neglogfxs:
             An $n$-dimensional vector containing the potential function 
-            of the approximation to the density of $X \textbar Y$ 
+            of the approximation to the density of $X \mid Y$ 
             evaluated at each sample in `xs`.
     
         """
@@ -1273,8 +1275,8 @@ class DIRT():
             An $n \times k$ tensor, containing the corresponding 
             samples after applying the Rosenblatt transport.
         drdxs:
-            A $k \times n \times k$ tensor, where element $ijk$ 
-            contains element $ik$ of the Jacobian for the $j$th sample 
+            A $k \times n \times k$ tensor, where element $ijl$ 
+            contains element $il$ of the Jacobian for the $j$th sample 
             in `xs`.
 
         """

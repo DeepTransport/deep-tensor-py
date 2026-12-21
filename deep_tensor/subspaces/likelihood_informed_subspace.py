@@ -46,7 +46,7 @@ class LikelihoodInformedSubspace(Subspace):
             \frac{1}{2}\left(\sum_{k=r+1}^{d}\lambda_{k}\right)^{1/2} 
                 \leq \epsilon,
         $$
-        where $\{\lambda_{k}\}_{k=1}^{n}$ denote the eigenvalues of the 
+        where $\{\lambda_{k}\}_{k=1}^{d}$ denote the eigenvalues of the 
         current Gram matrix ordered from largest to smallest.
     initial_basis:
         A set of basis vectors to initialise the subspace with. Note 

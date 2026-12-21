@@ -67,13 +67,13 @@ logger.setLevel(logging.INFO)
 logger.propagate = False
 
 
-def _to_level(level: int | bool | str) -> int | str:
+def _to_level(level: int | str) -> int | str:
     if isinstance(level, str):
         return level.upper()
     return _LEVELS[min(max(int(level), 0), 2)]
 
 
-def set_verbosity(level: int | bool | str, component: str | None = None) -> None:
+def set_verbosity(level: int | str, component: str | None = None) -> None:
     r"""Sets the amount of information printed by deep_tensor.
 
     Parameters

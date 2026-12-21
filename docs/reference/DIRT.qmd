@@ -33,7 +33,7 @@ Deep (squared) inverse Rosenblatt transport.
 
 <code>[**subspace**]{.parameter-name} [:]{.parameter-annotation-sep} [Subspace \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   A (low-dimensional) subpace within which to construct each  layer of the DIRT.
+:   A (low-dimensional) subspace within which to construct each  layer of the DIRT.
 
 <code>[**options**]{.parameter-name} [:]{.parameter-annotation-sep} [DIRTOptions \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -75,7 +75,7 @@ Deep (squared) inverse Rosenblatt transport.
 
 <code>[**num_eval**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
-:   The total number of evaluations of the target density made  during DIRT construction.
+:   The total number of evaluations of the target density made  during DIRT construction, including evaluations made for  diagnostic purposes.
 
 <code>[**num_grad**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
@@ -161,7 +161,7 @@ given number of layers of the DIRT.
 
 <code>[**neglogfxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n$-dimensional vector containing the potential function of the target density evaluated at each element in `xs`.
+:   An $n$-dimensional vector containing the potential function of the DIRT approximation to the target density evaluated  at each element in `xs`.
 
 ### eval_potential_cond { #deep_tensor.DIRT.eval_potential_cond }
 
@@ -201,7 +201,7 @@ at a set of samples in the approximation domain.
 
 <code>[**neglogfxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n$-dimensional vector containing the potential function  of the approximation to the density of $X \textbar Y$  evaluated at each sample in `xs`.
+:   An $n$-dimensional vector containing the potential function  of the approximation to the density of $X \mid Y$  evaluated at each sample in `xs`.
 
 ### eval_pdf { #deep_tensor.DIRT.eval_pdf }
 
@@ -224,7 +224,7 @@ a given number of layers of the DIRT.
 
 <code>[**xs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n \times k$ matrix containing a set of samples drawn  from the DIRT approximation to the target density.
+:   An $n \times k$ matrix containing a set of samples from the  approximation domain.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -502,7 +502,7 @@ $$J_{ij} = \frac{\partial r_{i}}{\partial x_{j}}.$$
 
 <code>[**drdxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A $k \times n \times k$ tensor, where element $ijk$  contains element $ik$ of the Jacobian for the $j$th sample  in `xs`.
+:   A $k \times n \times k$ tensor, where element $ijl$  contains element $il$ of the Jacobian for the $j$th sample  in `xs`.
 
 ### jac_irt { #deep_tensor.DIRT.jac_irt }
 

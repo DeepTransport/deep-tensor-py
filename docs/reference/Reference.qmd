@@ -4,7 +4,13 @@
 Reference(domain: Domain)
 ```
 
-Parent class for all one-dimensional reference distributions.
+Parent class for all product-form reference distributions.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**domain**]{.parameter-name} [:]{.parameter-annotation-sep} [Domain]{.parameter-annotation}</code>
+
+:   The domain the reference distribution is defined on.
 
 ## Methods
 
@@ -30,17 +36,17 @@ the reference distribution at a set of values.
 
 <code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector containing a samples from the reference  density.
+:   A matrix or vector containing samples from the reference  density.
 
 #### Returns {.doc-section .doc-section-returns}
 
 <code>[**zs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector of the same dimension as rs, containing  the CDF of the reference density evaluated at each element  of rs.
+:   A matrix or vector of the same dimension as rs, containing  the CDF of the reference density evaluated at each element  of `rs`.
 
 <code>[**dzdrs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector of the same dimension as rs, containing  the PDF of the reference density evaluated at each element  of rs.
+:   A matrix or vector of the same dimension as rs, containing  the reference density evaluated at each element of `rs`.
 
 ### eval_pdf { #deep_tensor.Reference.eval_pdf }
 
@@ -61,11 +67,11 @@ distribution at a set of values.
 
 <code>[**pdfs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector of the same dimension as rs, containing  the PDF of the reference density evaluated at each element  of rs.
+:   A matrix or vector of the same dimension as `rs`,  containing the reference density evaluated at each element  of `rs`.
 
 <code>[**grad_pdfs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector of the same dimension as rs, containing  the gradient of the PDF of the reference density evaluated  at each element of rs.
+:   A matrix or vector of the same dimension as `rs`,  containing the gradient of the reference density evaluated  at each element of `rs`.
 
 ### invert_cdf { #deep_tensor.Reference.invert_cdf }
 
@@ -86,7 +92,7 @@ corresponding to a set of points on the CDF.
 
 <code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector of the same dimension as zs, containing  the points from the reference density corresponding to each  element of zs.
+:   A matrix or vector of the same dimension as `zs`, containing  the points from the reference density corresponding to each  element of `zs`.
 
 ### eval_potential { #deep_tensor.Reference.eval_potential }
 
@@ -102,17 +108,17 @@ a set of points.
 
 <code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An n * d matrix containing points at which to evaluate the  potential function and its gradient.
+:   An $n \times d$ matrix containing points at which to evaluate the  potential function and its gradient.
 
 #### Returns {.doc-section .doc-section-returns}
 
 <code>[**neglogrefs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An n-dimensional vector containing the potential function  evaluated at each sample in rs.
+:   An $n$-dimensional vector containing the potential function  evaluated at each sample in `rs`.
 
 <code>[**grad_neglogrefs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An n * d matrix where each row contains the gradient of the  potential function evaluated at the corresponding sample in  rs.
+:   An $n \times d$ matrix where each row contains the gradient  of the potential function evaluated at the corresponding  sample in `rs`.
 
 ### random { #deep_tensor.Reference.random }
 

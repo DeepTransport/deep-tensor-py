@@ -19,11 +19,11 @@ covariance.
 
 <code>[**mean**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   The mean of the target Gaussian density.
+:   A $d$-dimensional vector representing the mean of the target  Gaussian density.
 
 <code>[**cov**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   The covariance matrix of the target Gaussian density.
+:   A $d \times d$ matrix representing the covariance of the target  Gaussian density.
 
 <code>[**reference**]{.parameter-name} [:]{.parameter-annotation-sep} [GaussianReference \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -32,3 +32,7 @@ covariance.
 <code>[**diag**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
 
 :   Whether `cov` is a diagonal matrix.
+
+## Notes {.doc-section .doc-section-notes}
+
+This preconditioner must be used with a `GaussianReference`.

@@ -34,8 +34,8 @@ The EFTT uses the same device and dtype as `basis`.
 
 | Name | Description |
 | --- | --- |
-| [approximate](#deep_tensor.EFTT.approximate) | Constructs an FTT approximation to a target function. |
-| [eval](#deep_tensor.EFTT.eval) | Evaluates the FTT. |
+| [approximate](#deep_tensor.EFTT.approximate) | Constructs an EFTT approximation to a target function. |
+| [eval](#deep_tensor.EFTT.eval) | Evaluates the product of the FTT cores. |
 
 ### approximate { #deep_tensor.EFTT.approximate }
 
@@ -47,7 +47,7 @@ EFTT.approximate(
 )
 ```
 
-Constructs an FTT approximation to a target function.
+Constructs an EFTT approximation to a target function.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
@@ -69,7 +69,7 @@ Constructs an FTT approximation to a target function.
 EFTT.eval(ls: Tensor, direction: Direction | None = None)
 ```
 
-Evaluates the FTT.
+Evaluates the product of the FTT cores.
 
 Returns the functional tensor train approximation to the target 
 function for either the first or last $k$ variables, for a set 

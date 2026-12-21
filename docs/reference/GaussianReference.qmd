@@ -12,7 +12,7 @@ The density must be truncated to a bounded interval.
 
 <code>[**domain**]{.parameter-name} [:]{.parameter-annotation-sep} [Domain \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The domain on which the density is defined in each dimension.
+:   The domain on which the density is defined in each dimension.  The default is `BoundedDomain([-4.0, 4.0])`.
 
 ## Methods
 

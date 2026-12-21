@@ -10,21 +10,23 @@ def estimate_dhell(
     negloggxs: Tensor,
     negloghxs: Tensor | None = None
 ) -> Tensor:
-    """Estimates the Hellinger distance between two (unnormalised) densities.
+    r"""Estimates the Hellinger distance between two (unnormalised) densities.
 
     Parameters
     ----------
     neglogfxs:
-        An n-dimensional vector containing evaluations of the negative 
-        logarithm of the first (possibly unnormalised) density.
+        An $n$-dimensional vector containing evaluations of the 
+        negative logarithm of the first (possibly unnormalised) 
+        density.
     negloggxs:
-        An n-dimensional vector containing evaluations of the negative 
-        logarithm of the second (possibly unnormalised) density.
+        An $n$-dimensional vector containing evaluations of the 
+        negative logarithm of the second (possibly unnormalised) 
+        density.
     negloghxs:
-        An n-dimensional vector containing evaluations of the negative 
-        logarithm of the (normalised) importance density. If this is 
-        not supplied, instead neglogfxs will be assumed to be draws 
-        from the (normalised) importance density.
+        An $n$-dimensional vector containing evaluations of the 
+        negative logarithm of the (normalised) importance density. If 
+        this is not supplied, instead neglogfxs will be assumed to 
+        correspond to draws from the (normalised) importance density.
     
     Returns
     -------

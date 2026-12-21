@@ -38,7 +38,7 @@ A likelihood-informed subspace.
 
 <code>[**eps**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.01]{.parameter-default}</code>
 
-:   The tolerance, $\epsilon$, used to select the dimension of the  subspace. The dimension of the subspace is the smallest $r$  such that  $$     \frac{1}{2}\left(\sum_{k=r+1}^{d}\lambda_{k}\right)^{1/2}          \leq \epsilon, $$ where $\{\lambda_{k}\}_{k=1}^{n}$ denote the eigenvalues of the  current Gram matrix ordered from largest to smallest.
+:   The tolerance, $\epsilon$, used to select the dimension of the  subspace. The dimension of the subspace is the smallest $r$  such that  $$     \frac{1}{2}\left(\sum_{k=r+1}^{d}\lambda_{k}\right)^{1/2}          \leq \epsilon, $$ where $\{\lambda_{k}\}_{k=1}^{d}$ denote the eigenvalues of the  current Gram matrix ordered from largest to smallest.
 
 <code>[**initial_basis**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 

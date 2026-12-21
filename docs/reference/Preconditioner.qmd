@@ -46,7 +46,7 @@ construct a class derived from this class with methods `Q()` and
 | --- | --- |
 | [Q](#deep_tensor.Preconditioner.Q) | Applies the mapping $Q(\cdot)$ to a set of samples. |
 | [Q_inv](#deep_tensor.Preconditioner.Q_inv) | Applies the mapping $Q^{-1}(\cdot)$ to a set of samples. |
-| [grad_Q](#deep_tensor.Preconditioner.grad_Q) | Evaluates the mapping $Q(\cdot)$ and its gradient. |
+| [jac_Q](#deep_tensor.Preconditioner.jac_Q) | Evaluates the mapping $Q(\cdot)$ and its Jacobian. |
 
 ### Q { #deep_tensor.Preconditioner.Q }
 
@@ -74,7 +74,7 @@ Applies the mapping $Q(\cdot)$ to a set of samples.
 
 <code>[**neglogdets**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n$-dimensional vector containing the negative  log-determinant of of the Jacobian of $Q(\cdot)$ evaluated  at each sample.
+:   An $n$-dimensional vector containing the negative  log-determinant of the Jacobian of $Q(\cdot)$ evaluated at  each sample.
 
 ### Q_inv { #deep_tensor.Preconditioner.Q_inv }
 
@@ -104,13 +104,13 @@ Applies the mapping $Q^{-1}(\cdot)$ to a set of samples.
 
 :   An $n$-dimensional vector containing the negative  log-determinant of the Jacobian of $Q^{-1}(\cdot)$  evaluated at each sample.
 
-### grad_Q { #deep_tensor.Preconditioner.grad_Q }
+### jac_Q { #deep_tensor.Preconditioner.jac_Q }
 
 ```python
-Preconditioner.grad_Q(us: Tensor, subset: str = 'first')
+Preconditioner.jac_Q(us: Tensor, subset: str = 'first')
 ```
 
-Evaluates the mapping $Q(\cdot)$ and its gradient.
+Evaluates the mapping $Q(\cdot)$ and its Jacobian.
 
 #### Parameters {.doc-section .doc-section-parameters}
 

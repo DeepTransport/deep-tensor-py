@@ -70,8 +70,8 @@ class Preconditioner(abc.ABC):
             to each sample.
         neglogdets:
             An $n$-dimensional vector containing the negative 
-            log-determinant of of the Jacobian of $Q(\cdot)$ evaluated 
-            at each sample.
+            log-determinant of the Jacobian of $Q(\cdot)$ evaluated at 
+            each sample.
         
         """
         pass
@@ -103,12 +103,12 @@ class Preconditioner(abc.ABC):
         """
         pass
 
-    def grad_Q(
+    def jac_Q(
         self, 
         us: Tensor, 
         subset: str = "first"
     ) -> Tuple[Tensor, Tensor, Tensor]:
-        r"""Evaluates the mapping $Q(\cdot)$ and its gradient.
+        r"""Evaluates the mapping $Q(\cdot)$ and its Jacobian.
 
         Parameters
         ----------

@@ -29,8 +29,8 @@ class TargetFunc(object):
         function. The format of the arguments and returns is the same 
         as `neglogfx`.
     vectorised:
-        Whether the `neglogfx` and `grad_neglogfx` accept multiple sets 
-        of parameters.
+        Whether `neglogfx` and `grad_neglogfx` accept multiple sets of 
+        parameters.
 
     """
 

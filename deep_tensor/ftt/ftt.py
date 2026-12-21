@@ -257,7 +257,7 @@ class FTT():
         return FTT._eval_core_deriv(basis, A, ls).swapdims(1, 2)
 
     def eval(self, ls: Tensor, direction: Direction | None = None) -> Tensor:
-        r"""Evaluates the FTT.
+        r"""Evaluates the product of the FTT cores.
         
         Returns the functional tensor train approximation to the target 
         function for either the first or last $k$ variables, for a set 
@@ -655,7 +655,7 @@ class EFTT(FTT):
         dim: int,
         reference: Reference | None = None
     ) -> None:
-        r"""Constructs an FTT approximation to a target function.
+        r"""Constructs an EFTT approximation to a target function.
 
         Parameters
         ----------

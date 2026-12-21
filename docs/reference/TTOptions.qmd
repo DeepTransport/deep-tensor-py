@@ -28,7 +28,7 @@ Options for configuring the construction of a TT object.
 
 <code>[**max_als**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [1]{.parameter-default}</code>
 
-:   The maximum number of ALS iterations to be carried out during  the FTT construction.
+:   The maximum number of alternating least squares (ALS)  iterations to be carried out during the TT construction.
 
 <code>[**init_rank**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [20]{.parameter-default}</code>
 
@@ -52,4 +52,4 @@ Options for configuring the construction of a TT object.
 
 <code>[**tol_l2_error**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.0]{.parameter-default}</code>
 
-:   A stopping tolerance based on the estimated $L^{2}$ error of  the target function.
+:   A stopping tolerance based on the estimated $L^{2}$ error of  the approximation to the target function.

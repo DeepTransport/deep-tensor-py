@@ -32,7 +32,7 @@ class Legendre(Recurr):
     where $\hat{p}_{0}(x) = 1, \hat{p}_{1}(x) = x$. The corresponding 
     normalised polynomials are given by
     $$
-        p_{k}(x) := \frac{\hat{p}_{k}(x)}{2k+1}, 
+        p_{k}(x) := \sqrt{2k+1}\hat{p}_{k}(x), 
             \qquad k = 0, 1, \dots, n.
     $$
 

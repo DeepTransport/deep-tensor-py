@@ -75,7 +75,7 @@ class UniformMapping(Preconditioner):
         neglogdets = neglogfxs - self.reference.eval_potential(us)[0]
         return us, neglogdets
     
-    def grad_Q(
+    def jac_Q(
         self, 
         us: Tensor, 
         subset: str = "first"
