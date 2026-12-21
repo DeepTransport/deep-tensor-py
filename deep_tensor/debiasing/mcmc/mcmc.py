@@ -1,8 +1,13 @@
+import logging
+
 import torch
 from torch import Tensor
 
 from .kernel import Kernel
 from ..stats import estimate_iact
+
+
+logger = logging.getLogger(__name__)
 
 
 class MarkovChain(object):
@@ -63,7 +68,7 @@ class MarkovChain(object):
             f"Iteration: {self._num_steps:>5f}", 
             # f"Acceptance rate: {self._acceptance_rates}"
         ]
-        print(" | ".join(diagnostics), end="\r")
+        logger.debug(" | ".join(diagnostics))
         return
 
 

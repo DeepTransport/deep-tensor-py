@@ -103,7 +103,7 @@ basis = dt.Lagrange1(num_elems=30, device="cuda", dtype=torch.float64)
 ftt = dt.FTT(basis)
 ```
 Any tensors held by the preconditioner should be on the same 
-device, and have the same dtype. If a reduced subspace is provided, 
+device and have the same dtype. If a reduced subspace is provided, 
 it will be converted to the device and dtype of the DIRT 
 automatically. The target function will be evaluated at samples 
 with this device and dtype. Tensors passed to the methods of the 

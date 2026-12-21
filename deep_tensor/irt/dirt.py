@@ -1,3 +1,4 @@
+import logging
 import math
 import time
 from typing import Callable, Dict, List, Tuple
@@ -13,9 +14,11 @@ from ..preconditioners import Preconditioner
 from ..references import GaussianReference, Reference, UniformReference
 from ..subspaces import Subspace, FullSpace
 from ..target_functions import TargetFunc
-from ..tools.printing import dirt_info, format_time
 from ..tools import estimate_dhell
+from ..tools.logs import format_time
 
+
+logger = logging.getLogger("deep_tensor.dirt")
 
 LOG2PI = math.log(2.0*math.pi)
 
@@ -138,7 +141,6 @@ class DIRT():
         self._num_error_samples_ratio_red = options.num_error_samples_ratio_red
         self._defensive = options.defensive
         self._cdf_tol = options.cdf_tol
-        self._verbose = options.verbose
         self._sirts: Dict[int, SIRT] = {}
         self._dhell_ratios: Dict[int, float | None] = {}
         self._dhells: Dict[int, float | None] = {}
@@ -435,7 +437,7 @@ class DIRT():
             neglogfus, 
             neglogfus_dirt
         )
-        dirt_info(" | ".join(msg))
+        logger.info(" | ".join(msg))
         return
     
     def _build(self) -> None:
@@ -462,7 +464,7 @@ class DIRT():
             if self.num_layers > 0:
                 self._dhells[self.num_layers-1] = dhell
 
-            if self._verbose > 0:
+            if logger.isEnabledFor(logging.INFO):
                 cum_time = time.time() - t0
                 self._print_progress(
                     log_weights, 
@@ -476,32 +478,30 @@ class DIRT():
             if self._bridge._is_last:
                 break
 
-        if self._verbose:
+        info_msgs = [
+            "DIRT construction complete.",
+            f"Layers: {self.num_layers}.",
+            f"Total function evaluations: {self.num_eval:,}."
+        ]
 
-            info_msgs = [
-                "DIRT construction complete.",
-                f"Layers: {self.num_layers}.",
-                f"Total function evaluations: {self.num_eval:,}."
-            ]
+        if self._num_error_samples > 0:
+            rs = self.reference.random(
+                self._num_error_samples, self.dim, 
+                **self._factory_kwargs
+            )
+            us, neglogfus_dirt = self._eval_irt_reference(rs)
+            neglogfus = self._bridge._eval_pullback(us)
+            dhell = estimate_dhell(neglogfus_dirt, neglogfus)
+            self._dhells[self.num_layers-1] = float(dhell)
+            info_msgs += [f"DHell: {dhell:.4f}."]
+        else:
+            self._dhells[self.num_layers-1] = None
 
-            if self._num_error_samples > 0:
-                rs = self.reference.random(
-                    self._num_error_samples, self.dim, 
-                    **self._factory_kwargs
-                )
-                us, neglogfus_dirt = self._eval_irt_reference(rs)
-                neglogfus = self._bridge._eval_pullback(us)
-                dhell = estimate_dhell(neglogfus_dirt, neglogfus)
-                self._dhells[self.num_layers-1] = float(dhell)
-                info_msgs += [f"DHell: {dhell:.4f}."]
-            else:
-                self._dhells[self.num_layers-1] = None
+        t1 = time.time()
+        info_msgs += [f"Total time: {format_time(t1-t0)}."]
 
-            t1 = time.time()
-            info_msgs += [f"Total time: {format_time(t1-t0)}."]
-
-            for msg in info_msgs:
-                dirt_info(f" • {msg}")
+        for msg in info_msgs:
+            logger.info(f" • {msg}")
         
         return
 

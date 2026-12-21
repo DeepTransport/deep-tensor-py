@@ -1,8 +1,11 @@
+import logging
 from typing import Sequence, Tuple
-import warnings
 
 import torch
 from torch import Tensor 
+
+
+logger = logging.getLogger(__name__)
 
 
 def batch_mul(*arrs: Tensor) -> Tensor:
@@ -43,7 +46,7 @@ def cartesian_prod(*arrs: Tensor) -> Tensor:
 
     if not matrices:
         msg = "List of empty tensors found."
-        warnings.warn(msg)
+        logger.debug(msg)
         return torch.tensor([[]])
     
     if len(matrices) == 1:

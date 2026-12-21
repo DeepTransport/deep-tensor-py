@@ -1,7 +1,12 @@
 # FixedSubspace { #deep_tensor.FixedSubspace }
 
 ```python
-FixedSubspace(basis: Tensor, num_comp: int = 0, fixed_comp: bool = True)
+FixedSubspace(
+    basis: Tensor,
+    num_comp: int = 0,
+    fixed_comp: bool = True,
+    xs_comp: Tensor | None = None,
+)
 ```
 
 A fixed subspace.
@@ -19,3 +24,7 @@ A fixed subspace.
 <code>[**fixed_comp**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
 
 :   Whether to fix the samples from the complement subspace.
+
+<code>[**xs_comp**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   A set of samples from the complement subspace to use.

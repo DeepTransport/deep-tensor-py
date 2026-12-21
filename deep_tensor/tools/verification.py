@@ -1,6 +1,9 @@
+import logging
+
 from torch import Tensor 
 
-import warnings
+
+logger = logging.getLogger(__name__)
 
 
 def check_finite(xs: Tensor) -> None:
@@ -9,8 +12,8 @@ def check_finite(xs: Tensor) -> None:
     """
     if (n_nans := xs.isnan().sum()) > 0:
         msg = f"{n_nans} NaN values detected."
-        warnings.warn(msg)
+        logger.warning(msg)
     if (n_infs := xs.isinf().sum()) > 0:
         msg = f"{n_infs} inf values detected."
-        warnings.warn(msg)
+        logger.warning(msg)
     return

@@ -7,7 +7,7 @@ project:
     - "!examples/heat/"
     - "!examples/hgg/"
     - "!examples/pai/"
-    - "!examples/shock/example_inference.ipynb"
+    - "!examples/shock/sandbox/"
     - "!examples/poisson/sandbox/"
     - "!examples/sir/sandbox/"
 
@@ -213,3 +213,8 @@ quartodoc:
       contents:
         - name: estimate_dhell
         - name: estimate_iact
+
+    - title: Logging
+      desc: Functions used to control the logging output.
+      contents:
+        - name: set_verbosity

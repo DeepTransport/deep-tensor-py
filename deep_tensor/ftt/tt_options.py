@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from ..verification import verify_method
@@ -50,12 +52,6 @@ class TTOptions():
     tol_l2_error:
         A stopping tolerance based on the estimated $L^{2}$ error of 
         the target function.
-    verbose:
-        If `verbose=0`, no information about the construction of the 
-        FTT will be printed. If `verbose=1`, diagnostic information 
-        will be printed at the end of each ALS iteration. If 
-        `verbose=2`, the tensor core currently being constructed during 
-        each ALS iteration will also be displayed.
     
     """
     
@@ -68,7 +64,6 @@ class TTOptions():
     tol_svd: float = 0.0
     tol_max_core_error: float = 0.0
     tol_l2_error: float = 0.0
-    verbose: int = 1
     
     def __post_init__(self):
         if self.kick_rank == 0:

@@ -58,7 +58,7 @@ def neglogpost(params: Tensor) -> Tensor:
     ).sum(dim=1)
 
     neglogpris = (
-        - (0.5*D + alpha) * t2s.log().flatten()
+        - (0.5*D + alpha - 0.5) * t2s.log().flatten()
         + gamma * t2s.flatten()
         + 0.5 * torch.sum(t2s * (bs-ms)**2 / sds**2, dim=1)
     )

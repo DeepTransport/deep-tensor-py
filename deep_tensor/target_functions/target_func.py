@@ -1,8 +1,11 @@
+import logging
 from typing import Callable, Tuple
-import warnings
 
 import torch
 from torch import Tensor
+
+
+logger = logging.getLogger(__name__)
 
 
 class TargetFunc(object):
@@ -54,7 +57,7 @@ class TargetFunc(object):
         num_infs = torch.sum(neglogfxs == -torch.inf)
         if num_infs > 0:
             msg = "Target function is not finite."
-            warnings.warn(msg)
+            logger.warning(msg)
         return
     
     def _func_vectorised(self, xs: Tensor) -> Tensor:

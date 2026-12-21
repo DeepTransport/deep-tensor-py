@@ -1,9 +1,12 @@
 import abc
+import logging
 from typing import Dict
-import warnings
 
 import torch
 from torch import Tensor 
+
+
+logger = logging.getLogger(__name__)
 
 
 class Basis1D(abc.ABC, object):
@@ -209,7 +212,7 @@ class Basis1D(abc.ABC, object):
         """
         if (outside := self._out_domain(ls)).any():
             msg = f"{outside.sum()} points are outside the domain."
-            # warnings.warn(msg) # TODO: add logger here instead.
+            logger.debug(msg)
         return
     
     def _check_eval_dims(self, coeffs: Tensor, ls: Tensor) -> None:

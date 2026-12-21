@@ -1,0 +1,25 @@
+# set_verbosity { #deep_tensor.set_verbosity }
+
+```python
+set_verbosity(level: int | bool | str, component: str | None = None)
+```
+
+Sets the amount of information printed by deep_tensor.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**level**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| bool \| str]{.parameter-annotation}</code>
+
+:   The verbosity level. This can be `0` (only warnings are printed), `1` (progress information is printed), `2` (detailed diagnostic information is also printed), or the name of a standard logging level (e.g., `'WARNING'`, `'INFO'`, `'DEBUG'`).
+
+<code>[**component**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   The component of the package to set the verbosity of (`'als'`, `'dirt'` or `'lis'`). If this is not specified, the verbosity of the entire package is set (and all component-level settings  are cleared).
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+import deep_tensor as dt
+dt.set_verbosity(0)                     # silence everything except warnings
+dt.set_verbosity(2, component="als")    # provide detailed ALS output only
+```

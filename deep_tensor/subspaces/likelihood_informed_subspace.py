@@ -10,10 +10,10 @@ from torch import Tensor
 from .subspace import Subspace
 from ..debiasing.importance_sampling import estimate_ess_ratio
 from ..references import GaussianReference
-from ..tools.printing import lis_info
+from ..tools.logs import TRANSIENT
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("deep_tensor.lis")
 
 UPDATE_METHODS_LIS = ("rebuild", "augment")
 
@@ -51,11 +51,6 @@ class LikelihoodInformedSubspace(Subspace):
     initial_basis:
         A set of basis vectors to initialise the subspace with. Note 
         that this is only supported if `update_method='augment'`.
-    verbose:
-        Whether to print diagnostic information (ESS of the samples 
-        used as part of the importance sampling estimate of the Gram 
-        matrix, and the subspace dimension) when the subspace is 
-        updated.
 
     Notes
     -----
@@ -72,8 +67,7 @@ class LikelihoodInformedSubspace(Subspace):
         update_method: str = "augment",
         num_samples_gram: int = 100,
         eps: float = 0.01,
-        initial_basis: Tensor | None = None,
-        verbose: bool = True
+        initial_basis: Tensor | None = None
     ):
         
         if update_method not in UPDATE_METHODS_LIS:
@@ -91,7 +85,6 @@ class LikelihoodInformedSubspace(Subspace):
         self._num_eval = 0
         self._num_eval_grad = 0
         self._initial_basis = initial_basis
-        self._verbose = verbose
         if self._initial_basis is None:
             self._basis_red = torch.zeros((dim, 0))
             self._basis_comp = torch.eye(dim)
@@ -162,7 +155,7 @@ class LikelihoodInformedSubspace(Subspace):
             f"Dim: {self._dim_red}", 
             f"ESS: {round(float(ess))}"
         ]
-        lis_info(" | ".join(diagnostics).ljust(40))
+        logger.info(" | ".join(diagnostics))
         return
     
     def _update(
@@ -179,7 +172,7 @@ class LikelihoodInformedSubspace(Subspace):
             )
             raise Exception(msg)
 
-        lis_info("Computing estimate of Gram matrix...", end="\r")
+        logger.info("Computing estimate of Gram matrix...", extra=TRANSIENT)
 
         rs = reference.random(self._num_samples_gram, self._dim, **self._factory_kwargs)
         neglogref_rs, neglogratios, grad_neglogratios = grad_neglogratio(rs)
@@ -210,7 +203,7 @@ class LikelihoodInformedSubspace(Subspace):
         if self._fixed_comp and self._num_comp > 0:
             self._compute_samples_comp(self._num_comp)
 
-        if self._verbose:
+        if logger.isEnabledFor(logging.INFO):
             ess = estimate_ess_ratio(log_weights) * self._num_samples_gram
             self._print_diagnostics(ess)
         return 
@@ -251,7 +244,6 @@ class LikelihoodInformedSubspace(Subspace):
             update_method=self._update_method,
             num_samples_gram=self._num_samples_gram, 
             eps=self._eps, 
-            initial_basis=self._basis_red,
-            verbose=self._verbose
+            initial_basis=self._basis_red
         )
         return subspace

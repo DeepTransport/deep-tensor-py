@@ -29,7 +29,7 @@ import deep_tensor as dt
 
 $\texttt{deep\_tensor}$ follows the PyTorch conventions for choosing the `dtype` and `device` of tensors. 
 
-The `dtype` and `device` of a DIRT approximation can be set when initialising the polynomial basis used to construct it; for example,
+The `dtype` and `device` of a DIRT approximation can be set when initialising the polynomial basis used to construct it. For example:
 
 ```{python}
 
@@ -37,7 +37,7 @@ basis = dt.Lagrange1(num_elems=30, dtype=torch.float64, device="cpu")
 
 ```
 
-Alternatively, this information can be set globally; for example,
+Alternatively, this information can be set globally. For example:
 
 ```{python}
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from ..verification import verify_method
@@ -36,10 +38,6 @@ class DIRTOptions():
     cdf_tol:
         The numerical tolerance used when evaluating the inverse CDFs 
         required to evaluate the (deep) inverse Rosenblatt transport.
-    verbose:
-        If `verbose=0`, no information about the construction of the 
-        DIRT will be printed. If `verbose=1`, diagnostic information 
-        will be displayed after the construction of each DIRT layer.
     
     """
         
@@ -49,7 +47,6 @@ class DIRTOptions():
     num_error_samples_ratio_red: int = 0
     defensive: float = 1e-08
     cdf_tol: float = 1e-12
-    verbose: float = 1
     
     def __post_init__(self):
         self.ratio_type = self.ratio_type.lower()

@@ -11,7 +11,6 @@ TTOptions(
     tol_svd: float = 0.0,
     tol_max_core_error: float = 0.0,
     tol_l2_error: float = 0.0,
-    verbose: int = 1,
 )
 ```
 
@@ -54,7 +53,3 @@ Options for configuring the construction of a TT object.
 <code>[**tol_l2_error**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.0]{.parameter-default}</code>
 
 :   A stopping tolerance based on the estimated $L^{2}$ error of  the target function.
-
-<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [1]{.parameter-default}</code>
-
-:   If `verbose=0`, no information about the construction of the  FTT will be printed. If `verbose=1`, diagnostic information  will be printed at the end of each ALS iteration. If  `verbose=2`, the tensor core currently being constructed during  each ALS iteration will also be displayed.

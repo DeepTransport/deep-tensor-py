@@ -233,9 +233,9 @@ class CDF1D(abc.ABC):
         return ls, dls
     
     def _get_error_tol(self, fs: Tensor) -> float:
-        """Returns the error tolerance for a rootfinding method, which 
-        cannot be smaller than what is achievable in the precision of 
-        the current dtype.
+        """Returns the error tolerance for a rootfinding method. Note 
+        that this cannot be smaller than what is achievable in the 
+        precision of the current dtype.
         """
         return max(self._error_tol, 10.0 * eps(fs))
 
@@ -270,11 +270,13 @@ class CDF1D(abc.ABC):
     def _print_unconverged(self, fs: Tensor, dls: Tensor, method: str) -> None:
         error_fs = fs.abs()
         error_dls = dls.abs()
-        unconverged = (torch.min(error_fs, error_dls) >= self._get_error_tol(fs))
+        error_min = torch.min(error_fs, error_dls)
+        error_tol = self._get_error_tol(fs)
+        unconverged = torch.bitwise_or(error_min > error_tol, fs.isnan())
         max_residual = error_fs.abs().max()
         msg = (
             f"Rootfinding: {method} did not converge "
-            f"({unconverged.sum()} unconverged samples). "
+            f"({unconverged.sum()} / {unconverged.numel()} unconverged samples). "
             f"Maximum residual: {max_residual:.4e}."
         )
         logger.warning(msg)

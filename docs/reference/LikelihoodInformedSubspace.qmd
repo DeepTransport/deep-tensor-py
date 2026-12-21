@@ -9,7 +9,6 @@ LikelihoodInformedSubspace(
     num_samples_gram: int = 100,
     eps: float = 0.01,
     initial_basis: Tensor | None = None,
-    verbose: bool = True,
 )
 ```
 
@@ -44,10 +43,6 @@ A likelihood-informed subspace.
 <code>[**initial_basis**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
 :   A set of basis vectors to initialise the subspace with. Note  that this is only supported if `update_method='augment'`.
-
-<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
-
-:   Whether to print diagnostic information (ESS of the samples  used as part of the importance sampling estimate of the Gram  matrix, and the subspace dimension) when the subspace is  updated.
 
 ## Notes {.doc-section .doc-section-notes}
 

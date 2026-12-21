@@ -63,5 +63,8 @@ website:
       - reference/estimate_dhell.qmd
       - reference/estimate_iact.qmd
       section: Diagnostics
+    - contents:
+      - reference/set_verbosity.qmd
+      section: Logging
     id: reference
   - id: dummy-sidebar

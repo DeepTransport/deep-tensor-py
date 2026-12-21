@@ -42,19 +42,19 @@ def _eval_neglogpost(xs: Tensor, params: Tensor) -> Tensor:
     ).sum(dim=1)
 
     neglogpris = (
-        - (0.5*D + alpha) * t2s.log().flatten()
+        - (0.5*D + alpha - 0.5) * t2s.log().flatten()
         + gamma * t2s.flatten()
         + 0.5 * torch.sum(t2s * (bs-ms)**2 / sds**2, dim=1)
     )
     
-    neglogposts = neglogliks + neglogpris - 125.0
+    neglogposts = neglogliks + neglogpris - 125.0 # TEMP!!
     return neglogposts
 
 
 ftts = ["FTT", "EFTT (POD)", "EFTT (ACA)"]
 colours = ["tab:blue", "tab:red", "tab:green"]
 
-tt_options = dt.TTOptions(tt_method="amen", max_als=2, init_rank=8, verbose=2)
+tt_options = dt.TTOptions(tt_method="amen", max_als=2, init_rank=8)
 eftt_pod_options = dt.EFTTOptions(fibre_method="random", tol_svd=1.0e-2, num_snapshots=50)
 eftt_aca_options = dt.EFTTOptions(fibre_method="aca", tol_aca=1.0e-3, num_aca=100)
 

@@ -33,6 +33,7 @@ from .references import Reference, GaussianReference, UniformReference
 from .subspaces import FixedSubspace, FullSpace, LikelihoodInformedSubspace
 from .target_functions import RareEventFunc, TargetFunc
 from .tools import estimate_dhell
+from .tools.logs import set_verbosity
 
 # Public API
 __all__ = [
@@ -75,4 +76,5 @@ __all__ = [
     "pCNKernel",
     "run_importance_sampling",
     "run_independence_sampler",
+    "set_verbosity",
 ]

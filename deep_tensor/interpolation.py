@@ -1,9 +1,12 @@
+import logging
 from typing import Tuple
-import warnings
 
 import torch
 from torch import Tensor
 from torch import linalg
+
+
+logger = logging.getLogger(__name__)
 
 
 def _check_tall_matrix(A: Tensor) -> None:
@@ -141,5 +144,5 @@ def maxvol(
         inds[j] = i
 
     msg = f"maxvol failed to converge in {max_iter} iterations."
-    warnings.warn(msg)
+    logger.warning(msg)
     return inds, B

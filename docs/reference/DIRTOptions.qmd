@@ -8,7 +8,6 @@ DIRTOptions(
     num_error_samples_ratio_red: int = 0,
     defensive: float = 1e-08,
     cdf_tol: float = 1e-12,
-    verbose: float = 1,
 )
 ```
 
@@ -39,7 +38,3 @@ Options for configuring the construction of a DIRT object.
 <code>[**cdf_tol**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [1e-12]{.parameter-default}</code>
 
 :   The numerical tolerance used when evaluating the inverse CDFs  required to evaluate the (deep) inverse Rosenblatt transport.
-
-<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [1]{.parameter-default}</code>
-
-:   If `verbose=0`, no information about the construction of the  DIRT will be printed. If `verbose=1`, diagnostic information  will be displayed after the construction of each DIRT layer.

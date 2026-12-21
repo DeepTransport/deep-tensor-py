@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+import logging
 from typing import Callable, Dict, Tuple
-import warnings
 
 import torch
 from torch import Tensor
@@ -18,7 +18,10 @@ from ..linalg import (
     mode_n_folding, mode_n_unfolding, n_mode_prod,
     tsvd
 )
-from ..tools.printing import als_info
+from ..tools.logs import TRANSIENT
+
+
+logger = logging.getLogger("deep_tensor.als")
 
 
 INTERPOLATION_METHODS = {"deim": deim, "maxvol": maxvol}
@@ -294,8 +297,8 @@ class TT():
         inds, B = INTERPOLATION_METHODS[self._options.int_method](U)
         U_sub = U[inds]
         if (cond := linalg.cond(U_sub)) > MAX_CONDITION_NUM:
-            msg = f"Poor condition number in interpolation: {cond}."
-            warnings.warn(msg)
+            msg = f"Poor condition number in interpolation: {cond:.2e}."
+            logger.warning(msg)
         return inds, B, U_sub
     
     @staticmethod
@@ -309,7 +312,7 @@ class TT():
                 "refined grid, larger core ranks, or an increased "
                 "number of bridging densities."
             )
-            warnings.warn(msg)
+            logger.warning(msg)
         return 
 
     def _compute_block(
@@ -680,9 +683,7 @@ class TT():
             inds = range(self._dim-1, -1, -1)
         
         for i, k in enumerate(inds):
-            if self._options.verbose > 1:
-                msg = f"Building block {i+1} / {self._dim}..."
-                als_info(msg, end="\r")
+            logger.debug(f"Building block {i+1} / {self._dim}...", extra=TRANSIENT)
             if i < self._dim-1:
                 self._build_core(k)
             else:

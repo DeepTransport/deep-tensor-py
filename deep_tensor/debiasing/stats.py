@@ -1,7 +1,10 @@
-import warnings
+import logging
 
 import torch 
 from torch import Tensor
+
+
+logger = logging.getLogger(__name__)
 
 
 def _next_pow_two(n: int) -> int:
@@ -75,7 +78,7 @@ def estimate_iact(xs: Tensor) -> Tensor:
             M = (montone_seq > 0).int().argmin()
         else:
             msg = "Monotone sequence contains no negative component."
-            warnings.warn(msg)
+            logger.warning(msg)
             M = montone_seq.numel()
         
         taus[i] = -1.0 + 2.0 * torch.sum(montone_seq[:M])

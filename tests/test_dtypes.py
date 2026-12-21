@@ -7,6 +7,9 @@ from torch import Tensor
 import deep_tensor as dt
 
 
+dt.set_verbosity(0)
+
+
 BASES = [
     lambda **kwargs: dt.Chebyshev1st(order=10, **kwargs),
     lambda **kwargs: dt.Chebyshev2nd(order=10, **kwargs),
@@ -48,14 +51,14 @@ class TestDtypes(unittest.TestCase):
 
         for basis in BASES:
             with self.subTest(basis=basis):
-                ftt = dt.FTT(basis(dtype=dtype), dt.TT(dt.TTOptions(verbose=0)))
+                ftt = dt.FTT(basis(dtype=dtype), dt.TT(dt.TTOptions()))
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
                     dirt = dt.DIRT(
                         dt.TargetFunc(eval_neglogtarget),
                         dt.IdentityMapping(dim=2),
                         ftt,
-                        options=dt.DIRTOptions(verbose=False)
+                        options=dt.DIRTOptions()
                     )
                 self.assertEqual(dirt.dtype, dtype)
                 xs, neglogfxs = dirt.eval_irt(dirt.reference.random(100, 2))
@@ -71,13 +74,13 @@ class TestDtypes(unittest.TestCase):
         constructed with less than double precision.
         """
         basis = dt.Lagrange1(num_elems=10, dtype=torch.float32)
-        ftt = dt.FTT(basis, dt.TT(dt.TTOptions(verbose=0)))
+        ftt = dt.FTT(basis, dt.TT(dt.TTOptions()))
         with self.assertWarnsRegex(UserWarning, "double precision"):
             dt.DIRT(
                 dt.TargetFunc(lambda xs: 0.5 * xs.square().sum(dim=1)),
                 dt.IdentityMapping(dim=2),
                 ftt,
-                options=dt.DIRTOptions(verbose=False)
+                options=dt.DIRTOptions()
             )
         return
 

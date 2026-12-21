@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+import logging
 from typing import Callable, Dict, Tuple
-import warnings
 
 import torch
 from torch import linalg
@@ -16,7 +16,10 @@ from ..linalg import batch_mul, n_mode_prod, tsvd
 from ..polynomials import Basis1D, Spectral
 from ..references import Reference
 from ..tools import check_precision, eps
-from ..tools.printing import als_info
+from ..tools.logs import TRANSIENT
+
+
+logger = logging.getLogger("deep_tensor.als")
 
 
 def _compute_weights(
@@ -172,7 +175,7 @@ class FTT():
                         "Max Core Error", "Mean Core Error"]
         if self._l2_error_samples:
             info_headers += ["L2 Error"]
-        als_info(" | ".join(info_headers))
+        logger.info(" | ".join(info_headers))
         return
 
     def _print_info(self, cross_iter: int) -> None:
@@ -186,7 +189,7 @@ class FTT():
         ]
         if self._l2_error_samples:
             diagnostics += [f"{self._l2_error:=8.2e}"]
-        als_info(" | ".join(diagnostics))
+        logger.info(" | ".join(diagnostics))
         return
 
     def _initialise_l2_error_samples(self) -> None:
@@ -309,23 +312,19 @@ class FTT():
         self._tt.initialise(self._target_func, grid)
         if self._l2_error_samples:
             self._initialise_l2_error_samples()
-        if self._tt._options.verbose > 0:
-            self._print_info_header()
+        self._print_info_header()
 
         for num_iter in range(self._tt._options.max_als): 
             self._tt.sweep()
             self._compute_cores()
             if self._l2_error_samples:
                 self._estimate_l2_error()
-            if self._tt._options.verbose > 0:
-                self._print_info(num_iter)
+            self._print_info(num_iter)
             if self._is_finished:
                 break        
 
-        if self._tt._options.verbose > 0:
-            als_info("ALS complete.")
-        if self._tt._options.verbose > 1:
-            als_info(f"Maximum TT rank: {self._tt.ranks.max()}.")
+        logger.info("ALS complete.")
+        logger.debug(f"Maximum TT rank: {self._tt.ranks.max()}.")
 
         return
 
@@ -504,7 +503,7 @@ class EFTT(FTT):
                 "increased number of bridging densities, or a larger "
                 "value for num_aca."
             )
-            warnings.warn(msg)
+            logger.warning(msg)
         
         max_residual_index = func_vals.abs().argmax()
         inds = torch.atleast_2d(inds_rand[max_residual_index])
@@ -619,12 +618,8 @@ class EFTT(FTT):
 
         for k in range(self._dim):
 
-            if self._tt._options.verbose > 1:
-                msg = (
-                    "Computing reduced basis for dimension "
-                    f"{k+1} / {self._dim}..."
-                )
-                als_info(msg, end="\r")
+            msg = f"Computing reduced basis for dimension {k+1} / {self._dim}..."
+            logger.debug(msg, extra=TRANSIENT)
 
             if self._options.fibre_method == "random":
                 fibre_matrix = self._compute_fibre_submatrix_random(grid, reference, k)
@@ -640,13 +635,8 @@ class EFTT(FTT):
             self._tucker_inds[k] = inds_k
             self._factors[k] = factor_k
         
-        if self._tt._options.verbose > 1:
-            basis_dims = [dim for dim in self._basis_dims]
-            msg = (
-                "Maximum reduced basis dimension: "
-                + f"{max(basis_dims)}."
-            )
-            als_info(msg.ljust(60))
+        msg = f"Maximum reduced basis dimension: {int(self._basis_dims.max())}."
+        logger.debug(msg)
 
         return
     
