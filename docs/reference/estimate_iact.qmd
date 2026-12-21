@@ -4,8 +4,7 @@
 estimate_iact(xs: Tensor)
 ```
 
-Estimates the integrated autocorrelation time of each parameter 
-within a simulated Markov chain.
+Estimate the integrated autocorrelation times of a simulated Markov chain.
 
 ## Parameters {.doc-section .doc-section-parameters}
 

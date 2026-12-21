@@ -114,7 +114,7 @@ Functions used to assess the quality of an approximation or a Markov chain.
 | | |
 | --- | --- |
 | [estimate_dhell](estimate_dhell.qmd#deep_tensor.estimate_dhell) | Estimates the Hellinger distance between two (unnormalised) densities. |
-| [estimate_iact](estimate_iact.qmd#deep_tensor.estimate_iact) | Estimates the integrated autocorrelation time of each parameter  |
+| [estimate_iact](estimate_iact.qmd#deep_tensor.estimate_iact) | Estimate the integrated autocorrelation times of a simulated Markov chain. |
 
 ## Logging
 

@@ -46,8 +46,7 @@ def compute_autocorrelations(xs: Tensor) -> Tensor:
 
 
 def estimate_iact(xs: Tensor) -> Tensor:
-    """Estimates the integrated autocorrelation time of each parameter 
-    within a simulated Markov chain.
+    """Estimate the integrated autocorrelation times of a simulated Markov chain.
     
     Parameters
     ----------
@@ -82,8 +81,5 @@ def estimate_iact(xs: Tensor) -> Tensor:
             M = montone_seq.numel()
         
         taus[i] = -1.0 + 2.0 * torch.sum(montone_seq[:M])
-
-        # import puwr
-        # tau_wolff = puwr.tauint(xs.T[:, None, :].numpy(), i)[2]
     
     return taus
