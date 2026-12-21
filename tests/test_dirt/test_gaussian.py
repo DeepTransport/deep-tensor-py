@@ -7,6 +7,9 @@ from torch import Tensor
 import deep_tensor as dt
 from deep_tensor.polynomials import Basis1D
 
+
+dt.set_verbosity(0)
+
 torch.manual_seed(0)
 torch.set_default_dtype(torch.float64)
 
@@ -31,13 +34,13 @@ class TestDIRTStandardGaussian(unittest.TestCase):
         target_func = dt.TargetFunc(self.neglogtarget)
         preconditioner = dt.IdentityMapping(dim=dim)
         
-        tt = dt.TT(options=dt.TTOptions(verbose=0))
+        tt = dt.TT(options=dt.TTOptions())
         ftt = dt.FTT(basis, tt)
 
         # bounds = torch.tensor([[-4.0] * dim, [4.0] * dim]).T
         # preconditioner = dt.UniformMapping(bounds, reference=dt.UniformReference())
 
-        dirt_options = dt.DIRTOptions(verbose=False)
+        dirt_options = dt.DIRTOptions()
         dirt = dt.DIRT(target_func, preconditioner, ftt, options=dirt_options)
         
         return dirt
