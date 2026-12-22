@@ -66,7 +66,7 @@ Constructs an EFTT approximation to a target function.
 ### eval { #deep_tensor.EFTT.eval }
 
 ```python
-EFTT.eval(ls: Tensor, direction: Direction | None = None)
+EFTT.eval(ls: Tensor, direction: str | Direction | None = None)
 ```
 
 Evaluates the product of the FTT cores.
@@ -81,9 +81,9 @@ of points mapped to the domain of the basis functions.
 
 :   An $n \times k$ matrix containing a set of samples mapped  to the domain of the FTT basis functions.
 
-<code>[**direction**]{.parameter-name} [:]{.parameter-annotation-sep} [Direction \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+<code>[**direction**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| Direction \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The direction in which to iterate over the cores. If  `direction=Direction.FORWARD` (or `direction=None`), `ls`  is assumed to contain samples of the first $k$ variables.  If `direction=Direction.BACKWARD`, `ls` is assumed to  contain samples of the last $k$ variables. A direction must  be specified if $k < d$.
+:   The direction in which to iterate over the cores. If  `direction='forward'` or (`direction=Direction.FORWARD`  or `direction=None`), `ls` is assumed to contain samples of  the first $k$ variables. If `direction='backward'` (or  `direction=Direction.BACKWARD`), `ls` is assumed to contain  samples of the last $k$ variables. A direction must be  specified if $k < d$.
 
 #### Returns {.doc-section .doc-section-returns}
 

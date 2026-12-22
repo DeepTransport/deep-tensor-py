@@ -22,6 +22,13 @@ from ..tools.logs import TRANSIENT
 logger = logging.getLogger("deep_tensor.als")
 
 
+DIRECTION_STRINGS = ("forward", "backward")
+STR2DIRECTION = {
+    "forward": Direction.FORWARD,
+    "backward": Direction.BACKWARD
+}
+
+
 def _compute_weights(
     grid_points: Dict, 
     domain: Domain, 
@@ -263,7 +270,11 @@ class FTT():
     def _eval_core_deriv_rev(basis: Basis1D, A: Tensor, ls: Tensor) -> Tensor:
         return FTT._eval_core_deriv(basis, A, ls).swapdims(1, 2)
 
-    def eval(self, ls: Tensor, direction: Direction | None = None) -> Tensor:
+    def eval(
+        self, 
+        ls: Tensor, 
+        direction: str | Direction | None = None
+    ) -> Tensor:
         r"""Evaluates the product of the FTT cores.
         
         Returns the functional tensor train approximation to the target 
@@ -277,11 +288,12 @@ class FTT():
             to the domain of the FTT basis functions.
         direction:
             The direction in which to iterate over the cores. If 
-            `direction=Direction.FORWARD` (or `direction=None`), `ls` 
-            is assumed to contain samples of the first $k$ variables. 
-            If `direction=Direction.BACKWARD`, `ls` is assumed to 
-            contain samples of the last $k$ variables. A direction must 
-            be specified if $k < d$.
+            `direction='forward'` or (`direction=Direction.FORWARD` 
+            or `direction=None`), `ls` is assumed to contain samples of 
+            the first $k$ variables. If `direction='backward'` (or 
+            `direction=Direction.BACKWARD`), `ls` is assumed to contain 
+            samples of the last $k$ variables. A direction must be 
+            specified if $k < d$.
         
         Returns
         -------
@@ -294,8 +306,19 @@ class FTT():
             $r = 1$ if $k = d$).
             
         """
+
+        if isinstance(direction, str):
+            direction = direction.lower()  # type: ignore
+            if direction not in DIRECTION_STRINGS:
+                msg = (
+                    f"Invalid direction passed in. "
+                    f"Acceptable values: {DIRECTION_STRINGS}."
+                )
+                raise Exception(msg)
+            direction = STR2DIRECTION[direction]
         self._check_sample_dim(ls, self._dim)
         self._check_direction(ls, direction)
+        
         if direction in (Direction.FORWARD, None):
             return self._eval_forward(ls) 
         return self._eval_backward(ls)
