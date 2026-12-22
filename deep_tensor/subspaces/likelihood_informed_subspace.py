@@ -138,8 +138,7 @@ class LikelihoodInformedSubspace(Subspace):
         
         if update_method not in UPDATE_METHODS_LIS:
             msg = (
-                "Unknown update method. Accepted methods are `"
-                f"{"`, `".join(UPDATE_METHODS_LIS)}`."
+                f"Unknown update method. Accepted methods: {UPDATE_METHODS_LIS}."
             )
             raise Exception(msg)
 
