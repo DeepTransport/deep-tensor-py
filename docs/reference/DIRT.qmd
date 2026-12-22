@@ -63,7 +63,7 @@ Deep (squared) inverse Rosenblatt transport.
 
 <code>[**log_z**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
 
-:   The logarithm of the normalising constant of the approximation.
+:   The DIRT estimate of the normalising constant of the target  density.
 
 <code>[**subspace_dims**]{.parameter-name} [:]{.parameter-annotation-sep} [List]{.parameter-annotation}</code>
 

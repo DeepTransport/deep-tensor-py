@@ -68,7 +68,8 @@ class DIRT():
     num_layers:
         The number of layers of the approximation.
     log_z:
-        The logarithm of the normalising constant of the approximation.
+        The DIRT estimate of the normalising constant of the target 
+        density.
     subspace_dims:
         The dimensions of the subspaces within which each layer of the 
         DIRT is constructed.
