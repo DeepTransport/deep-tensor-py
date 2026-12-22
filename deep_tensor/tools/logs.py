@@ -82,8 +82,10 @@ def set_verbosity(level: int | str, component: str | None = None) -> None:
         The verbosity level. This can be `0` (only warnings are
         printed), `1` (progress information is printed), `2`
         (detailed diagnostic information is also printed), or the name
-        of a standard logging level (e.g., `'WARNING'`, `'INFO'`,
-        `'DEBUG'`).
+        of a standard logging level (e.g., `'WARNING'`, `'INFO'`, 
+        `'DEBUG'`). Integer values below `0` or above `2` are treated 
+        as `0` and `2`, respectively. The default verbosity level is 
+        `1`.
     component:
         The component of the package to set the verbosity of (`'als'`,
         `'dirt'` or `'lis'`). If this is not specified, the verbosity

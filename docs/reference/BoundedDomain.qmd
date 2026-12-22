@@ -13,4 +13,4 @@ $[x_{0}, x_{1}]$, to $[-1, 1]$.
 
 <code>[**bounds**]{.parameter-name} [:]{.parameter-annotation-sep} [List \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   A set of bounds, $[x_{0}, x_{1}]$. The default choice is  `[-1.0, 1.0]` (in which case the mapping is the identity  mapping).
+:   A list (or tensor) containing the lower and upper bounds of the  domain, $[x_{0}, x_{1}]$, where $x_{0} < x_{1}$. The default  choice is `[-1.0, 1.0]` (in which case the mapping is the  identity mapping).

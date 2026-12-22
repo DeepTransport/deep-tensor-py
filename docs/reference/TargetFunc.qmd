@@ -18,7 +18,7 @@ The negative logarithm of a density function to be approximated.
 
 <code>[**grad_neglogfx**]{.parameter-name} [:]{.parameter-annotation-sep} [Callable\[\[Tensor\], Tuple\[Tensor, Tensor\]\] \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   A function which returns the negative logarithm of a (possibly  unnormalised version of) the target density function, and the  gradient of the negative logarithm of the target density  function. The format of the arguments and returns is the same  as `neglogfx`.
+:   A function which returns the negative logarithm of a (possibly  unnormalised version of) the target density function, and the  gradient of the negative logarithm of the target density  function. If `vectorised=True`, the function should accept an  $n \times d$ matrix and return an $n$-dimensional vector and an  $n \times d$ matrix (where each row contains the gradient  evaluated at the corresponding sample). If `vectorised=False`,  the function should accept a $d$-dimensional vector and return  a scalar and a $d$-dimensional vector.
 
 <code>[**vectorised**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
 

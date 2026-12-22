@@ -30,15 +30,17 @@ class TTOptions():
         The initial rank of each tensor core.
     kick_rank:
         The rank of the enrichment set of samples added at each ALS 
-        iteration.
+        iteration. If `kick_rank=0`, `tt_method` is set to 
+        `'fixed_rank'`.
     max_rank:
         The maximum allowable rank of each tensor core (prior to the 
         enrichment set being added).
     tol_svd:
         The threshold to use when applying truncated SVD to the tensor 
         cores when building the TT. The minimum number of singular 
-        values such that the sum exceeds ($1-$ `tol_svd`) will be 
-        retained.
+        values such that their normalised sum exceeds ($1-$ `tol_svd`) 
+        will be retained. If `tol_svd=0`, no truncation is applied 
+        (beyond that imposed by `max_rank`).
     tol_max_core_error: 
         A stopping tolerance, $\epsilon$, based on the tensor cores. 
         More concretely, if $\boldsymbol{H}^{(\ell)}_{k}$ denotes the 
@@ -49,9 +51,14 @@ class TTOptions():
                 \frac{|\boldsymbol{H}^{(\ell)}_{k}-\boldsymbol{H}^{(\ell-1)}_{k}|_{\infty}}
                     {|\boldsymbol{H}^{(\ell)}_{k}|_{\infty}} < \epsilon.
         $$
+        If `tol_max_core_error=0`, this stopping criterion is not 
+        used.
     tol_l2_error:
         A stopping tolerance based on the estimated $L^{2}$ error of 
-        the approximation to the target function.
+        the approximation to the target function. This is only used if 
+        the number of error samples of the corresponding FTT is 
+        positive. If `tol_l2_error=0`, this stopping criterion is not 
+        used.
     
     """
     

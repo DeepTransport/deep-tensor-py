@@ -30,8 +30,15 @@ class RareEventFunc(TargetFunc):
         unnormalised version of) the target density function, the 
         gradient of the negative logarithm of the target density 
         function, the response function, and the gradient of the 
-        response function with respect to the parameters. The format of 
-        the arguments and returns is the same as `func`.
+        response function with respect to the parameters. If 
+        `vectorised=True`, the function should accept an $n \times d$ 
+        matrix and return an $n$-dimensional vector, an $n \times d$ 
+        matrix, an $n$-dimensional vector and an $n \times d$ matrix 
+        (where each row of each matrix contains the corresponding 
+        gradient evaluated at the corresponding sample). If 
+        `vectorised=False`, the function should accept a 
+        $d$-dimensional vector and return a scalar, a $d$-dimensional 
+        vector, a scalar and a $d$-dimensional vector.
     vectorised:
         Whether `func` and `grad_func` accept multiple sets of 
         parameters.
@@ -50,7 +57,14 @@ class RareEventFunc(TargetFunc):
     the set $\mathcal{F}$, which is defined as 
     $$
         \mathcal{F} := \{\theta : F(\theta) \geq z\}.
-    $$ 
+    $$
+    When evaluated directly, the object returns the potential function 
+    associated with the (unnormalised) optimal biasing density, 
+    $\pi(\theta)\mathbb{I}_{\mathcal{F}}(\theta)$; that is, the 
+    negative logarithm of $\pi(\theta)$ if $F(\theta) \geq z$, and 
+    $\infty$ otherwise. In practice, this density is typically 
+    approximated using a sequence of smoothed bridging densities 
+    (see `SigmoidSmoothing` and `GaussianSmoothing`).
         
     """
 

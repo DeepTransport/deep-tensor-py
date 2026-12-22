@@ -10,7 +10,7 @@ Sets the amount of information printed by deep_tensor.
 
 <code>[**level**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| str]{.parameter-annotation}</code>
 
-:   The verbosity level. This can be `0` (only warnings are printed), `1` (progress information is printed), `2` (detailed diagnostic information is also printed), or the name of a standard logging level (e.g., `'WARNING'`, `'INFO'`, `'DEBUG'`).
+:   The verbosity level. This can be `0` (only warnings are printed), `1` (progress information is printed), `2` (detailed diagnostic information is also printed), or the name of a standard logging level (e.g., `'WARNING'`, `'INFO'`,  `'DEBUG'`). Integer values below `0` or above `2` are treated  as `0` and `2`, respectively. The default verbosity level is  `1`.
 
 <code>[**component**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 

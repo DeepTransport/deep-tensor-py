@@ -38,7 +38,11 @@ or upper triangular (or both):
 
 To construct a custom preconditioning mapping, the user must 
 construct a class derived from this class with methods `Q()` and 
-`Q_inv()`.
+`Q_inv()`. The derived class must also set the attributes 
+`reference` and `dim` (*e.g.,* by calling 
+`Preconditioner.__init__()`). Implementing `jac_Q()` is optional; 
+if it is not implemented, the Jacobian of $Q(\cdot)$ is computed 
+using automatic differentiation.
 
 ## Methods
 

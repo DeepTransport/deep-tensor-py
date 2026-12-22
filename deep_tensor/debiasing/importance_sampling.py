@@ -17,7 +17,9 @@ class ImportanceSamplingResult(object):
         samples.
     log_norm: Tensor
         An estimate of the logarithm of the normalising constant 
-        associated with the target density.
+        associated with the target density (or zero, if 
+        `run_importance_sampling` was called with 
+        `self_normalised=True`).
     ess: Tensor
         An estimate of the effective sample size. 
 
@@ -74,6 +76,10 @@ def run_importance_sampling(
 ) -> ImportanceSamplingResult:
     r"""Computes the importance weights associated with a set of samples.
 
+    The samples should be drawn from the DIRT approximation to the 
+    target density (which acts as the importance density), *e.g.,* 
+    using `DIRT.random()`.
+
     Parameters
     ----------
     neglogfxs_irt:
@@ -83,8 +89,10 @@ def run_importance_sampling(
         An $n$-dimensional vector containing the potential function 
         associated with the target density evaluated at each sample.
     self_normalised:
-        Whether the target density is normalised. If not, the log of 
-        the normalising constant will be estimated using the weights. 
+        Whether the target density is normalised. If `True`, the 
+        logarithm of the normalising constant is set to zero. If 
+        `False`, the logarithm of the normalising constant will be 
+        estimated using the weights.
 
     Returns
     -------

@@ -446,9 +446,14 @@ class SigmoidSmoothing(SmoothedIndicator):
         the sigmoid functions.
     betas:
         A sequence of values, $\{\beta_{k}\}_{k=1}^{N}$, to use to 
-        temper the density of the parameter. If these are not provided, 
-        a value of $\beta_{k}=1$ will be used when defining all 
-        intermediate densities.
+        temper the density of the parameter. The final value must be 
+        equal to 1. If these are not provided, a value of $\beta_{k}=1$ 
+        will be used when defining all intermediate densities.
+
+        If a single value is provided for either `gammas` or `betas`, 
+        it is used for every intermediate density, and the number of 
+        intermediate densities is determined by the length of the other 
+        sequence.
 
     Notes
     -----
@@ -509,9 +514,14 @@ class GaussianSmoothing(SmoothedIndicator):
         the Gaussian CDFs to be used.
     betas:
         A sequence of values, $\{\beta_{k}\}_{k=1}^{N}$, to use to 
-        temper the density of the parameter. If these are not provided, 
-        a value of $\beta_{k}=1$ will be used when defining all 
-        intermediate densities.
+        temper the density of the parameter. The final value must be 
+        equal to 1. If these are not provided, a value of $\beta_{k}=1$ 
+        will be used when defining all intermediate densities.
+
+        If a single value is provided for either `gammas` or `betas`, 
+        it is used for every intermediate density, and the number of 
+        intermediate densities is determined by the length of the other 
+        sequence.
 
     Notes
     -----

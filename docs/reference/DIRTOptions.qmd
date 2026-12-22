@@ -17,11 +17,11 @@ Options for configuring the construction of a DIRT object.
 
 <code>[**ratio_type**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'aratio\']{.parameter-default}</code>
 
-:   Whether to approximate the approximate ratio function (`'aratio'`)  or the exact ratio function (`'eratio'`) when constructing each  layer of the DIRT.
+:   Which ratio function to approximate when constructing each  layer of the DIRT: the approximate ratio function (`'aratio'`)  or the exact ratio function (`'eratio'`).
 
 <code>[**num_error_samples**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [1000]{.parameter-default}</code>
 
-:   The number of samples used to estimate the Hellinger distance  between each bridging density and its DIRT approximation (and  to choose the parameters of each bridging density, if these are  being chosen adaptively).
+:   The number of samples used to estimate the Hellinger distance  between each bridging density and its DIRT approximation (and  to choose the parameters of each bridging density, if these are  being chosen adaptively). This must be positive if the  bridging densities are being chosen adaptively (*e.g.,* when  using `Tempering` without specifying `betas`).
 
 <code>[**num_error_samples_ratio**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
 
@@ -29,7 +29,7 @@ Options for configuring the construction of a DIRT object.
 
 <code>[**num_error_samples_ratio_red**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
 
-:   The number of samples used to estimate the Hellinger distance  between each reduced ratio function and its SIRT approximation.  This should only be nonzero if a subspace is being used to  construct each SIRT.
+:   The number of samples used to estimate the Hellinger distance  between each reduced ratio function and its SIRT approximation.  This should only be nonzero if a reduced subspace (*i.e.,* not  a `FullSpace`) is being used to construct each SIRT.
 
 <code>[**defensive**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [1e-08]{.parameter-default}</code>
 

@@ -86,7 +86,7 @@ corresponding to a set of points on the CDF.
 
 <code>[**zs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A matrix or vector containing points distributed according  to the CDF of the distribution.
+:   A matrix or vector containing values in $[0, 1]$.
 
 #### Returns {.doc-section .doc-section-returns}
 

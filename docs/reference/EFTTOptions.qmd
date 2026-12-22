@@ -18,7 +18,7 @@ Options for configuring the construction of an EFTT object.
 
 <code>[**num_error_samples**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [1000]{.parameter-default}</code>
 
-:   The number of samples to use when estimating the $L^{2}$ error  of the FTT approximation to the target function at each  iteration.
+:   The number of samples to use when estimating the $L^{2}$ error  of the EFTT approximation to the target function at each  iteration.
 
 <code>[**fibre_method**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'random\']{.parameter-default}</code>
 

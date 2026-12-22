@@ -27,7 +27,7 @@ class Tempering(Bridge):
     use. If these are not provided, they will be determined 
     automatically by finding the largest possible $\beta$, at each 
     iteration, such that the effective sample size (ESS) of a 
-    reweighted set of samples distributed according to (a TT 
+    reweighted set of samples distributed according to (a DIRT 
     approximation to) the previous bridging density does not fall below 
     a given value. 
 
@@ -39,9 +39,10 @@ class Tempering(Bridge):
         automatically.
     ess_tol:
         If selecting the $\beta$ values adaptively, the minimum 
-        allowable ESS of the samples (distributed according to an 
-        approximation of the previous bridging density) when selecting 
-        the next bridging density. 
+        allowable ratio of the ESS to the number of samples (where the 
+        samples are distributed according to an approximation of the 
+        previous bridging density) when selecting the next bridging 
+        density. This should be a value in $(0, 1]$.
     beta_factor:
         If selecting the $\beta$ values adaptively, the factor by which 
         to increase the current $\beta$ value prior to checking 

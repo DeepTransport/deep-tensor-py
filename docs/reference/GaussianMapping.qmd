@@ -15,6 +15,9 @@ This preconditioner provides a mapping between the standard
 Gaussian density and a Gaussian density with an arbitrary mean and 
 covariance.
 
+This preconditioner is lower triangular (or diagonal, if 
+`diag=True`).
+
 ## Parameters {.doc-section .doc-section-parameters}
 
 <code>[**mean**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
@@ -31,7 +34,7 @@ covariance.
 
 <code>[**diag**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
 
-:   Whether `cov` is a diagonal matrix.
+:   Whether `cov` is a diagonal matrix. If `diag=False`, the  mapping can only be applied to samples of the first $k$  variables (`subset='first'`); if `diag=True`, it can also be  applied to samples of the last $k$ variables  (`subset='last'`).
 
 ## Notes {.doc-section .doc-section-notes}
 

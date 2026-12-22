@@ -26,8 +26,12 @@ class TargetFunc(object):
         A function which returns the negative logarithm of a (possibly 
         unnormalised version of) the target density function, and the 
         gradient of the negative logarithm of the target density 
-        function. The format of the arguments and returns is the same 
-        as `neglogfx`.
+        function. If `vectorised=True`, the function should accept an 
+        $n \times d$ matrix and return an $n$-dimensional vector and an 
+        $n \times d$ matrix (where each row contains the gradient 
+        evaluated at the corresponding sample). If `vectorised=False`, 
+        the function should accept a $d$-dimensional vector and return 
+        a scalar and a $d$-dimensional vector.
     vectorised:
         Whether `neglogfx` and `grad_neglogfx` accept multiple sets of 
         parameters.

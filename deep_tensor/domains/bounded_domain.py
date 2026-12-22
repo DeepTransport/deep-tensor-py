@@ -14,9 +14,10 @@ class BoundedDomain(LinearDomain):
     Parameters
     ----------
     bounds:
-        A set of bounds, $[x_{0}, x_{1}]$. The default choice is 
-        `[-1.0, 1.0]` (in which case the mapping is the identity 
-        mapping).
+        A list (or tensor) containing the lower and upper bounds of the 
+        domain, $[x_{0}, x_{1}]$, where $x_{0} < x_{1}$. The default 
+        choice is `[-1.0, 1.0]` (in which case the mapping is the 
+        identity mapping).
     
     """
 

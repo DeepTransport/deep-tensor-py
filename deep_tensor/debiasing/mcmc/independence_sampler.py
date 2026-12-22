@@ -29,8 +29,8 @@ def run_independence_sampler(
     Returns
     -------
     res:
-        An object containing the constructed Markov chain and some 
-        diagnostic information.
+        An `MCMCResult` object containing the constructed Markov chain 
+        and some diagnostic information.
     
     """
 

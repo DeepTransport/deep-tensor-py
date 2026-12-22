@@ -16,7 +16,7 @@ The preconditioned Crank-Nicolson proposal.
 
 <code>[**potential**]{.parameter-name} [:]{.parameter-annotation-sep} [Callable\[\[Tensor\], Tensor\]]{.parameter-annotation}</code>
 
-:   A function that returns the negative logarithm of the (possibly  unnormalised) target density at a given sample.
+:   A function that takes an $n \times d$ matrix of samples from  the approximation domain, and returns an $n$-dimensional vector  containing the negative logarithm of the (possibly  unnormalised) target density evaluated at each sample. If `ys`  is specified, the function should instead take an  $n \times (d-k)$ matrix of samples, and return the negative  logarithm of the (possibly unnormalised) conditional density of  $X \mid Y$.
 
 <code>[**dirt**]{.parameter-name} [:]{.parameter-annotation-sep} [DIRT]{.parameter-annotation}</code>
 
@@ -32,7 +32,7 @@ The preconditioned Crank-Nicolson proposal.
 
 <code>[**dt**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [2.0]{.parameter-default}</code>
 
-:   pCN stepsize, $\Delta t$. If this is not specified, a value of  $\Delta t = 2$ (independence sampler) will be used.
+:   pCN step size, $\Delta t$. If this is not specified, a value of  $\Delta t = 2$ (independence sampler) will be used.
 
 ## Notes {.doc-section .doc-section-notes}
 

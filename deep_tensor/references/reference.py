@@ -84,8 +84,7 @@ class Reference(abc.ABC):
         Parameters
         ----------
         zs: 
-            A matrix or vector containing points distributed according 
-            to the CDF of the distribution.
+            A matrix or vector containing values in $[0, 1]$.
 
         Returns
         -------

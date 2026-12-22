@@ -29,9 +29,11 @@ class DIRT():
     Parameters
     ----------
     target_func:
-        The target function. In most cases, this should be a TargetFunc 
-        object which returns the negative logarithm of the 
-        (unnormalised) target density.
+        The target function. In most cases, this should be a 
+        `TargetFunc` object which returns the negative logarithm of the 
+        (unnormalised) target density. If a callable is provided 
+        instead, it is wrapped in a `TargetFunc` (with 
+        `vectorised=True`).
     preconditioner:
         An initial guess as to the mappings between the reference 
         random variable and the target random variable.
@@ -40,12 +42,16 @@ class DIRT():
         of the DIRT).
     bridge: 
         An object used to generate the ratio functions to approximate 
-        at each layer of the DIRT construction.
+        at each layer of the DIRT construction. If not specified, a 
+        `Tempering` object with the default settings is used.
     subspace:
         A (low-dimensional) subspace within which to construct each 
-        layer of the DIRT.
+        layer of the DIRT. If not specified, a `FullSpace` (*i.e.,* no 
+        dimension reduction) is used.
     options: 
-        Options which control the DIRT construction process.
+        Options which control the DIRT construction process. If not 
+        specified, a `DIRTOptions` object with the default settings is 
+        used.
 
     Attributes
     ----------
@@ -67,26 +73,31 @@ class DIRT():
         The dimensions of the subspaces within which each layer of the 
         DIRT is constructed.
     num_eval_construction:
-        The total number of function evaluations made during DIRT 
-        construction, excluding evaluations made for diagnostic 
-        purposes.
+        The total number of evaluations of the target function made 
+        during DIRT construction, excluding evaluations made for 
+        diagnostic purposes.
     num_eval:
-        The total number of evaluations of the target density made 
+        The total number of evaluations of the target function made 
         during DIRT construction, including evaluations made for 
         diagnostic purposes.
     num_grad:
-        The number of evaluations of the gradient of the target density 
-        made during DIRT construction.
+        The total number of evaluations of the gradient of the target 
+        function made during DIRT construction (these are only required 
+        when constructing a `LikelihoodInformedSubspace`).
     dhells:
         Importance sampling estimates of the Hellinger distances 
         between the DIRT approximation and the corresponding bridging 
-        density at each layer of the DIRT construction.
+        density at each layer of the DIRT construction. Each element is 
+        `None` if `DIRTOptions.num_error_samples=0`.
     dhell_ratios:
         Importance sampling estimates of the Hellinger distances 
-        between each ratio function and its SIRT approximation.
+        between each ratio function and its SIRT approximation. Each 
+        element is `None` if `DIRTOptions.num_error_samples_ratio=0`.
     dhell_ratios_red: 
         Importance sampling estimates of the Hellinger distances 
-        between each reduced ratio function and its SIRT approximation.
+        between each reduced ratio function and its SIRT approximation. 
+        Each element is `None` if 
+        `DIRTOptions.num_error_samples_ratio_red=0`.
 
     Notes
     -----
@@ -783,7 +794,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers:
             The number of layers of the deep inverse Rosenblatt 
             transport to push the samples forward under. If not 
@@ -830,7 +842,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers: 
             The number of layers of the deep inverse Rosenblatt 
             transport to pull the samples back under. If not specified,
@@ -871,9 +884,12 @@ class DIRT():
     ) -> Tuple[Tensor, Tensor]:
         r"""Evaluates the conditional inverse Rosenblatt transport.
 
-        Returns the conditional inverse Rosenblatt transport, given a 
-        set of realisations of $Y$ from the approximation domain, 
+        Returns the conditional inverse Rosenblatt transport, given a
+        set of realisations of $Y$ from the approximation domain,
         evaluated at a set of samples from the reference domain.
+
+        This function can only be used if the DIRT was constructed 
+        using a `FullSpace`.
         
         Parameters
         ----------
@@ -989,7 +1005,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers: 
             The number of layers of the deep inverse Rosenblatt 
             transport to pull the samples back under. If not specified,
@@ -1031,7 +1048,8 @@ class DIRT():
         This function evaluates $\mathcal{T}^{\sharp}f(r \mid y)$, where 
         $\mathcal{T}(\cdot)$ denotes the inverse Rosenblatt transport 
         and $f(\cdot \mid y)$ denotes an arbitrary conditional density 
-        function.
+        function. This function can only be used if the DIRT was 
+        constructed using a `FullSpace`.
 
         Parameters
         ----------
@@ -1104,7 +1122,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers:
             The number of layers of the current DIRT construction to
             use when computing the potential. If not specified, all 
@@ -1143,7 +1162,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers:
             The number of layers of the current DIRT construction to 
             use. If not specified, all layers will be used when 
@@ -1171,13 +1191,19 @@ class DIRT():
         r"""Evaluates the conditional potential function.
 
         Returns the conditional potential function evaluated
-        at a set of samples in the approximation domain. 
+        at a set of samples in the approximation domain.
+
+        This function can only be used if the DIRT was constructed 
+        using a `FullSpace`.
         
         Parameters
         ----------
         ys:
-            An $n \times k$ matrix containing samples from the 
-            approximation domain.
+            A matrix containing samples from the approximation domain.
+            The matrix should have dimensions $1 \times k$ (if the same 
+            realisation of $Y$ is to be used for all samples in `xs`) 
+            or $n \times k$ (if a different realisation of $Y$ is to be 
+            used for each sample in `xs`).
         xs:
             An $n \times (d-k)$ matrix containing samples from the 
             approximation domain.
@@ -1264,7 +1290,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers: 
             The number of layers of the deep Rosenblatt transport to 
             evaluate the Jacobian for. If not specified, the Jacobian 
@@ -1322,7 +1349,8 @@ class DIRT():
             If the samples contain a subset of the variables, (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
-            (`subset='last'`).
+            (`subset='last'`). If not specified, `subset='first'` is 
+            used.
         num_layers: 
             The number of layers of the deep inverse Rosenblatt 
             transport to evaluate the Jacobian for. If not specified,

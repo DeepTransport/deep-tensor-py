@@ -68,6 +68,13 @@ class FTT():
         The number of samples to use to estimate the $L^{2}$ error of 
         the FTT during its construction.
 
+    Attributes
+    ----------
+    num_eval:
+        The number of function evaluations required to construct the 
+        FTT (including evaluations used to estimate the $L^{2}$ 
+        error).
+
     Notes
     -----
     The FTT uses the same device and dtype as `basis`.
@@ -269,14 +276,22 @@ class FTT():
             An $n \times k$ matrix containing a set of samples mapped 
             to the domain of the FTT basis functions.
         direction:
-            The direction in which to iterate over the cores.
+            The direction in which to iterate over the cores. If 
+            `direction=Direction.FORWARD` (or `direction=None`), `ls` 
+            is assumed to contain samples of the first $k$ variables. 
+            If `direction=Direction.BACKWARD`, `ls` is assumed to 
+            contain samples of the last $k$ variables. A direction must 
+            be specified if $k < d$.
         
         Returns
         -------
         Gs_prod:
             An $n \times r$ matrix, where each row contains the product 
             of the first or last (depending on direction) $k$ tensor 
-            cores evaluated at the corresponding sample in `ls`.
+            cores evaluated at the corresponding sample in `ls`. Here, 
+            $r$ denotes the rank of the TT at the boundary between the 
+            $k$ variables in `ls` and the remaining variables (so 
+            $r = 1$ if $k = d$).
             
         """
         self._check_sample_dim(ls, self._dim)

@@ -14,7 +14,7 @@ An object containing the results of importance sampling.
 
 <code>[**log_norm**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An estimate of the logarithm of the normalising constant  associated with the target density.
+:   An estimate of the logarithm of the normalising constant  associated with the target density (or zero, if  `run_importance_sampling` was called with  `self_normalised=True`).
 
 <code>[**ess**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 

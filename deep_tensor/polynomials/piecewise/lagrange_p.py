@@ -110,7 +110,9 @@ class LagrangeP(Piecewise):
     Parameters
     ----------
     order:
-        The degree of the polynomials, $n$.
+        The degree of the polynomials, $n$. This must be at least 2 
+        (if piecewise linear polynomials are required, use `Lagrange1` 
+        instead).
     num_elems:
         The number of elements to use.
     device:

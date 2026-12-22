@@ -36,7 +36,7 @@ Options for configuring the construction of a TT object.
 
 <code>[**kick_rank**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [2]{.parameter-default}</code>
 
-:   The rank of the enrichment set of samples added at each ALS  iteration.
+:   The rank of the enrichment set of samples added at each ALS  iteration. If `kick_rank=0`, `tt_method` is set to  `'fixed_rank'`.
 
 <code>[**max_rank**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [30]{.parameter-default}</code>
 
@@ -44,12 +44,12 @@ Options for configuring the construction of a TT object.
 
 <code>[**tol_svd**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.0]{.parameter-default}</code>
 
-:   The threshold to use when applying truncated SVD to the tensor  cores when building the TT. The minimum number of singular  values such that the sum exceeds ($1-$ `tol_svd`) will be  retained.
+:   The threshold to use when applying truncated SVD to the tensor  cores when building the TT. The minimum number of singular  values such that their normalised sum exceeds ($1-$ `tol_svd`)  will be retained. If `tol_svd=0`, no truncation is applied  (beyond that imposed by `max_rank`).
 
 <code>[**tol_max_core_error**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.0]{.parameter-default}</code>
 
-:   A stopping tolerance, $\epsilon$, based on the tensor cores.  More concretely, if $\boldsymbol{H}^{(\ell)}_{k}$ denotes the  $k$th tensor core during sweep $\ell$, the iterations are  stopped if $$     \max_{k \in \{1, \dots, d\}}         \frac{\|\boldsymbol{H}^{(\ell)}_{k}-\boldsymbol{H}^{(\ell-1)}_{k}\|_{\infty}}             {\|\boldsymbol{H}^{(\ell)}_{k}\|_{\infty}} < \epsilon. $$
+:   A stopping tolerance, $\epsilon$, based on the tensor cores.  More concretely, if $\boldsymbol{H}^{(\ell)}_{k}$ denotes the  $k$th tensor core during sweep $\ell$, the iterations are  stopped if $$     \max_{k \in \{1, \dots, d\}}         \frac{\|\boldsymbol{H}^{(\ell)}_{k}-\boldsymbol{H}^{(\ell-1)}_{k}\|_{\infty}}             {\|\boldsymbol{H}^{(\ell)}_{k}\|_{\infty}} < \epsilon. $$ If `tol_max_core_error=0`, this stopping criterion is not  used.
 
 <code>[**tol_l2_error**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.0]{.parameter-default}</code>
 
-:   A stopping tolerance based on the estimated $L^{2}$ error of  the approximation to the target function.
+:   A stopping tolerance based on the estimated $L^{2}$ error of  the approximation to the target function. This is only used if  the number of error samples of the corresponding FTT is  positive. If `tol_l2_error=0`, this stopping criterion is not  used.

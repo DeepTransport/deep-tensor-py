@@ -70,7 +70,11 @@ $$
         \{\theta_{\perp}^{(i)}\}_{i=1}^{M} \sim \rho_{\perp}(\cdot),
 $$
 where $\rho_{\perp}(\cdot)$ denotes the standard Gaussian density 
-in $d-r$ dimensions. The low-dimensional version of $\pi_{k}(\cdot)$,
+in $d-r$ dimensions. We refer to $f_{k,r}^{M}(\cdot)$ as the 
+*profile function*. If $M = 0$, the complement coordinates are set 
+to zero, and the profile function is instead given by 
+$f_{k,r}^{M}(\theta_{r}) := f_{k}(V_{r}\theta_{r})$. The 
+low-dimensional version of $\pi_{k}(\cdot)$, 
 denoted by $\tilde{\pi}_{k}(\cdot)$, takes the form
 $$
     \tilde{\pi}_{k}(\theta) := 

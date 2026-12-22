@@ -15,6 +15,9 @@ class GaussianMapping(Preconditioner):
     Gaussian density and a Gaussian density with an arbitrary mean and 
     covariance.
 
+    This preconditioner is lower triangular (or diagonal, if 
+    `diag=True`).
+
     Parameters
     ----------
     mean:
@@ -27,7 +30,11 @@ class GaussianMapping(Preconditioner):
         The reference density. If this is not specified, it will be set 
         to the unit Gaussian density with support on $[-4, 4]^{d}$.
     diag:
-        Whether `cov` is a diagonal matrix.
+        Whether `cov` is a diagonal matrix. If `diag=False`, the 
+        mapping can only be applied to samples of the first $k$ 
+        variables (`subset='first'`); if `diag=True`, it can also be 
+        applied to samples of the last $k$ variables 
+        (`subset='last'`).
     
     Notes
     -----

@@ -16,8 +16,14 @@ class pCNKernel(Kernel):
     Parameters
     ----------
     potential:
-        A function that returns the negative logarithm of the (possibly 
-        unnormalised) target density at a given sample.
+        A function that takes an $n \times d$ matrix of samples from 
+        the approximation domain, and returns an $n$-dimensional vector 
+        containing the negative logarithm of the (possibly 
+        unnormalised) target density evaluated at each sample. If `ys` 
+        is specified, the function should instead take an 
+        $n \times (d-k)$ matrix of samples, and return the negative 
+        logarithm of the (possibly unnormalised) conditional density of 
+        $X \mid Y$.
     dirt:
         A previously-constructed DIRT object.
     ys:
@@ -32,7 +38,7 @@ class pCNKernel(Kernel):
         $k < d$), whether they correspond to the first $k$ variables 
         (`subset='first'`) or the last $k$ variables (`subset='last'`).
     dt:
-        pCN stepsize, $\Delta t$. If this is not specified, a value of 
+        pCN step size, $\Delta t$. If this is not specified, a value of 
         $\Delta t = 2$ (independence sampler) will be used.
 
     Notes

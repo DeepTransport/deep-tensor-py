@@ -20,6 +20,12 @@ A functional tensor train, defined on $[-1, 1]^{d}$.
 
 :   The number of samples to use to estimate the $L^{2}$ error of  the FTT during its construction.
 
+## Attributes {.doc-section .doc-section-attributes}
+
+<code>[**num_eval**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   The number of function evaluations required to construct the  FTT (including evaluations used to estimate the $L^{2}$  error).
+
 ## Notes {.doc-section .doc-section-notes}
 
 The FTT uses the same device and dtype as `basis`.
@@ -77,10 +83,10 @@ of points mapped to the domain of the basis functions.
 
 <code>[**direction**]{.parameter-name} [:]{.parameter-annotation-sep} [Direction \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The direction in which to iterate over the cores.
+:   The direction in which to iterate over the cores. If  `direction=Direction.FORWARD` (or `direction=None`), `ls`  is assumed to contain samples of the first $k$ variables.  If `direction=Direction.BACKWARD`, `ls` is assumed to  contain samples of the last $k$ variables. A direction must  be specified if $k < d$.
 
 #### Returns {.doc-section .doc-section-returns}
 
 <code>[**Gs_prod**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n \times r$ matrix, where each row contains the product  of the first or last (depending on direction) $k$ tensor  cores evaluated at the corresponding sample in `ls`.
+:   An $n \times r$ matrix, where each row contains the product  of the first or last (depending on direction) $k$ tensor  cores evaluated at the corresponding sample in `ls`. Here,  $r$ denotes the rank of the TT at the boundary between the  $k$ variables in `ls` and the remaining variables (so  $r = 1$ if $k = d$).

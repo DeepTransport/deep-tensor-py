@@ -17,7 +17,7 @@ Deep (squared) inverse Rosenblatt transport.
 
 <code>[**target_func**]{.parameter-name} [:]{.parameter-annotation-sep} [TargetFunc]{.parameter-annotation}</code>
 
-:   The target function. In most cases, this should be a TargetFunc  object which returns the negative logarithm of the  (unnormalised) target density.
+:   The target function. In most cases, this should be a  `TargetFunc` object which returns the negative logarithm of the  (unnormalised) target density. If a callable is provided  instead, it is wrapped in a `TargetFunc` (with  `vectorised=True`).
 
 <code>[**preconditioner**]{.parameter-name} [:]{.parameter-annotation-sep} [Preconditioner]{.parameter-annotation}</code>
 
@@ -29,15 +29,15 @@ Deep (squared) inverse Rosenblatt transport.
 
 <code>[**bridge**]{.parameter-name} [:]{.parameter-annotation-sep} [Bridge \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   An object used to generate the ratio functions to approximate  at each layer of the DIRT construction.
+:   An object used to generate the ratio functions to approximate  at each layer of the DIRT construction. If not specified, a  `Tempering` object with the default settings is used.
 
 <code>[**subspace**]{.parameter-name} [:]{.parameter-annotation-sep} [Subspace \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   A (low-dimensional) subspace within which to construct each  layer of the DIRT.
+:   A (low-dimensional) subspace within which to construct each  layer of the DIRT. If not specified, a `FullSpace` (*i.e.,* no  dimension reduction) is used.
 
 <code>[**options**]{.parameter-name} [:]{.parameter-annotation-sep} [DIRTOptions \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   Options which control the DIRT construction process.
+:   Options which control the DIRT construction process. If not  specified, a `DIRTOptions` object with the default settings is  used.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
@@ -71,27 +71,27 @@ Deep (squared) inverse Rosenblatt transport.
 
 <code>[**num_eval_construction**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
-:   The total number of function evaluations made during DIRT  construction, excluding evaluations made for diagnostic  purposes.
+:   The total number of evaluations of the target function made  during DIRT construction, excluding evaluations made for  diagnostic purposes.
 
 <code>[**num_eval**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
-:   The total number of evaluations of the target density made  during DIRT construction, including evaluations made for  diagnostic purposes.
+:   The total number of evaluations of the target function made  during DIRT construction, including evaluations made for  diagnostic purposes.
 
 <code>[**num_grad**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
-:   The number of evaluations of the gradient of the target density  made during DIRT construction.
+:   The total number of evaluations of the gradient of the target  function made during DIRT construction (these are only required  when constructing a `LikelihoodInformedSubspace`).
 
 <code>[**dhells**]{.parameter-name} [:]{.parameter-annotation-sep} [List]{.parameter-annotation}</code>
 
-:   Importance sampling estimates of the Hellinger distances  between the DIRT approximation and the corresponding bridging  density at each layer of the DIRT construction.
+:   Importance sampling estimates of the Hellinger distances  between the DIRT approximation and the corresponding bridging  density at each layer of the DIRT construction. Each element is  `None` if `DIRTOptions.num_error_samples=0`.
 
 <code>[**dhell_ratios**]{.parameter-name} [:]{.parameter-annotation-sep} [List]{.parameter-annotation}</code>
 
-:   Importance sampling estimates of the Hellinger distances  between each ratio function and its SIRT approximation.
+:   Importance sampling estimates of the Hellinger distances  between each ratio function and its SIRT approximation. Each  element is `None` if `DIRTOptions.num_error_samples_ratio=0`.
 
 <code>[**dhell_ratios_red**]{.parameter-name} [:]{.parameter-annotation-sep} [List]{.parameter-annotation}</code>
 
-:   Importance sampling estimates of the Hellinger distances  between each reduced ratio function and its SIRT approximation.
+:   Importance sampling estimates of the Hellinger distances  between each reduced ratio function and its SIRT approximation.  Each element is `None` if  `DIRTOptions.num_error_samples_ratio_red=0`.
 
 ## Notes {.doc-section .doc-section-notes}
 
@@ -151,7 +151,7 @@ given number of layers of the DIRT.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -177,13 +177,16 @@ DIRT.eval_potential_cond(
 Evaluates the conditional potential function.
 
 Returns the conditional potential function evaluated
-at a set of samples in the approximation domain. 
+at a set of samples in the approximation domain.
+
+This function can only be used if the DIRT was constructed 
+using a `FullSpace`.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
 <code>[**ys**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n \times k$ matrix containing samples from the  approximation domain.
+:   A matrix containing samples from the approximation domain. The matrix should have dimensions $1 \times k$ (if the same  realisation of $Y$ is to be used for all samples in `xs`)  or $n \times k$ (if a different realisation of $Y$ is to be  used for each sample in `xs`).
 
 <code>[**xs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
@@ -228,7 +231,7 @@ a given number of layers of the DIRT.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -260,7 +263,7 @@ Evaluates the deep Rosenblatt transport.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -296,7 +299,7 @@ Evaluates the deep inverse Rosenblatt transport.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -325,9 +328,12 @@ DIRT.eval_cirt(
 
 Evaluates the conditional inverse Rosenblatt transport.
 
-Returns the conditional inverse Rosenblatt transport, given a 
-set of realisations of $Y$ from the approximation domain, 
+Returns the conditional inverse Rosenblatt transport, given a
+set of realisations of $Y$ from the approximation domain,
 evaluated at a set of samples from the reference domain.
+
+This function can only be used if the DIRT was constructed 
+using a `FullSpace`.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
@@ -386,7 +392,7 @@ and $f(\cdot)$ denotes an arbitrary density function.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -423,7 +429,8 @@ Evaluates the pullback of a conditional density function.
 This function evaluates $\mathcal{T}^{\sharp}f(r \mid y)$, where 
 $\mathcal{T}(\cdot)$ denotes the inverse Rosenblatt transport 
 and $f(\cdot \mid y)$ denotes an arbitrary conditional density 
-function.
+function. This function can only be used if the DIRT was 
+constructed using a `FullSpace`.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
@@ -489,7 +496,7 @@ $$J_{ij} = \frac{\partial r_{i}}{\partial x_{j}}.$$
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -533,7 +540,7 @@ $$J_{ij} = \frac{\partial x_{i}}{\partial r_{j}}.$$
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`).
+:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 

@@ -17,7 +17,7 @@ class EFTTOptions():
     ----------
     num_error_samples:
         The number of samples to use when estimating the $L^{2}$ error 
-        of the FTT approximation to the target function at each 
+        of the EFTT approximation to the target function at each 
         iteration.
     fibre_method:
         The method used to compute a set of mode-$k$ fibres in each 

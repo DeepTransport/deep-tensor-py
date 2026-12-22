@@ -31,4 +31,4 @@ density as a proposal.
 
 <code>[**res**]{.parameter-name} [:]{.parameter-annotation-sep} [MCMCResult]{.parameter-annotation}</code>
 
-:   An object containing the constructed Markov chain and some  diagnostic information.
+:   An `MCMCResult` object containing the constructed Markov chain  and some diagnostic information.

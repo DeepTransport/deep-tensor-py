@@ -15,22 +15,24 @@ class DIRTOptions():
     Parameters
     ----------
     ratio_type: 
-        Whether to approximate the approximate ratio function (`'aratio'`) 
-        or the exact ratio function (`'eratio'`) when constructing each 
-        layer of the DIRT. 
+        Which ratio function to approximate when constructing each 
+        layer of the DIRT: the approximate ratio function (`'aratio'`) 
+        or the exact ratio function (`'eratio'`).
     num_error_samples:
         The number of samples used to estimate the Hellinger distance 
         between each bridging density and its DIRT approximation (and 
         to choose the parameters of each bridging density, if these are 
-        being chosen adaptively).
+        being chosen adaptively). This must be positive if the 
+        bridging densities are being chosen adaptively (*e.g.,* when 
+        using `Tempering` without specifying `betas`).
     num_error_samples_ratio:
         The number of samples used to estimate the Hellinger distance 
         between each ratio function and its SIRT approximation.
     num_error_samples_ratio_red:
         The number of samples used to estimate the Hellinger distance 
         between each reduced ratio function and its SIRT approximation. 
-        This should only be nonzero if a subspace is being used to 
-        construct each SIRT.
+        This should only be nonzero if a reduced subspace (*i.e.,* not 
+        a `FullSpace`) is being used to construct each SIRT.
     defensive:
         The defensive term (often referred to as $\gamma$ or $\tau$) 
         used to make the tails of the DIRT approximation to the target 
