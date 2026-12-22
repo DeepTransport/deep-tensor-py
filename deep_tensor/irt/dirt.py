@@ -934,7 +934,7 @@ class DIRT():
 
         if not isinstance(self._subspace, FullSpace):
             msg = (
-                "To evaluate conditions of the inverse Rosenblatt "
+                "To evaluate the conditional inverse Rosenblatt "
                 "transport, a FullSpace must be used."
             )
             raise Exception(msg)
