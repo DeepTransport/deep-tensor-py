@@ -41,7 +41,7 @@ class RareEventFunc(TargetFunc):
     This target function is used for problems in which we have a set of 
     parameters, $\theta \in \mathbb{R}^{d}$, with density $\pi(\cdot)$, 
     and want to estimate the probability that some response function 
-    $F : \mathbb{R}^{n} \rightarrow \mathbb{R}$ is greater than or 
+    $F : \mathbb{R}^{d} \rightarrow \mathbb{R}$ is greater than or 
     equal to a threshold, $z$; that is,
     $$
         \mathbb{E}_{\pi}[\mathbb{I}_{\mathcal{F}}(\theta)], 

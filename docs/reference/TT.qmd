@@ -79,4 +79,4 @@ Applies double rounding to get back to the starting direction.
 
 <code>[**max_rank**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The maximum allowable rank of each tensor core. If  `max_rank=None`, the value of `max_rank` in the `TTOptions`  object used to initialise the TT factorisation (default 20)  will be used.
+:   The maximum allowable rank of each tensor core. If  `max_rank=None`, the value of `max_rank` in the `TTOptions`  object used to initialise the TT factorisation (default 30)  will be used.

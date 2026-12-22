@@ -645,7 +645,7 @@ class TT():
         max_rank:
             The maximum allowable rank of each tensor core. If 
             `max_rank=None`, the value of `max_rank` in the `TTOptions` 
-            object used to initialise the TT factorisation (default 20) 
+            object used to initialise the TT factorisation (default 30) 
             will be used.
         
         """

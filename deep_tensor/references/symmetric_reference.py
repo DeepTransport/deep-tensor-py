@@ -166,6 +166,26 @@ class SymmetricReference(Reference, abc.ABC):
         return
 
     def eval_cdf(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
+        r"""Evaluates the CDF and PDF (i.e., the gradient of the CDF) of 
+        the reference distribution at a set of values.
+        
+        Parameters
+        ----------
+        rs:
+            A matrix or vector containing samples from the reference 
+            density.
+            
+        Returns
+        -------
+        zs:
+            A matrix or vector of the same shape as `rs`, containing 
+            the CDF of the reference density evaluated at each element 
+            of `rs`.
+        dzdrs:
+            A matrix or vector of the same shape as `rs`, containing 
+            the reference density evaluated at each element of `rs`.
+        
+        """
         rs = self._project_to_domain(rs)
         zs, dzdrs = self._eval_unit_cdf(rs)
         zs = (zs - self._cdf_left) / self._norm
@@ -173,6 +193,26 @@ class SymmetricReference(Reference, abc.ABC):
         return zs, dzdrs
     
     def eval_pdf(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
+        r"""Evaluates the PDF and gradient of the PDF of the reference 
+        distribution at a set of values.
+        
+        Parameters
+        ----------
+        rs:
+            A matrix or vector containing samples from the reference 
+            density.
+            
+        Returns
+        -------
+        pdfs:
+            A matrix or vector of the same shape as `rs`, containing 
+            the reference density evaluated at each element of `rs`.
+        grad_pdfs:
+            A matrix or vector of the same shape as `rs`, containing 
+            the gradient of the reference density evaluated at each 
+            element of `rs`.
+        
+        """
         rs = self._project_to_domain(rs)
         ps, dpdrs = self._eval_unit_pdf(rs)
         ps = ps / self._norm
@@ -180,12 +220,49 @@ class SymmetricReference(Reference, abc.ABC):
         return ps, dpdrs
 
     def invert_cdf(self, zs: Tensor) -> Tensor:
+        r"""Returns the values of the reference distribution 
+        corresponding to a set of points on the CDF.
+        
+        Parameters
+        ----------
+        zs: 
+            A matrix or vector containing values in $[0, 1]$.
+
+        Returns
+        -------
+        rs:
+            A matrix or vector of the same shape as `zs`, containing 
+            the points from the reference density corresponding to each 
+            element of `zs`.
+        
+        """
         check_finite(zs)
         zs = self._cdf_left + zs * self._norm
         us = self._invert_unit_cdf(zs)
         return us
         
     def eval_potential(self, rs: Tensor) -> Tuple[Tensor, Tensor]:
+        r"""Evaluates the potential function (i.e., negative logarithm) 
+        and the gradient of the potential function of the reference at 
+        a set of points.
+
+        Parameters
+        ----------
+        rs:
+            An $n \times d$ matrix containing points at which to 
+            evaluate the potential function and its gradient.
+
+        Returns
+        -------
+        neglogrefs:
+            An $n$-dimensional vector containing the potential function 
+            evaluated at each sample in `rs`.
+        grad_neglogrefs:
+            An $n \times d$ matrix where each row contains the gradient 
+            of the potential function evaluated at the corresponding 
+            sample in `rs`.
+        
+        """
         rs = self._project_to_domain(rs)
         dim_rs = rs.shape[1]
         neglogprs, grad_neglogprs = self._eval_unit_potential(rs)

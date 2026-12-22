@@ -78,20 +78,25 @@ class MCMCResult(object):
     Attributes
     ----------
     xs: Tensor
-        An $n \times k$ matrix containing the samples that form the 
-        Markov chain.
+        An $m \times n \times k$ tensor, where $m$ denotes the number 
+        of chains, $n$ denotes the length of each chain, and $k$ 
+        denotes the number of parameters. Element `xs[i, j, :]` 
+        contains the $j$th sample of chain $i$.
     potentials: Tensor
-        An $n$-dimensional vector containing the potential function 
-        associated with the target density evaluated at each sample in 
-        the chain.
+        An $m \times n$ matrix containing the potential function 
+        associated with the target density evaluated at each sample of 
+        each chain.
     acceptance_rates: Tensor
-        The acceptance rate of each chain.
+        An $m$-dimensional vector containing the acceptance rate of 
+        each chain.
     iacts: Tensor
-        A $k$-dimensional vector containing estimates of the integrated 
-        autocorrelation time (IACT) for each parameter.
+        An $m \times k$ matrix containing estimates of the integrated 
+        autocorrelation time (IACT) of each parameter in each chain.
     ess: Tensor
-        A $k$-dimensional vector containing estimates of the effective 
-        sample size (ESS) of each parameter.
+        An $m \times k$ matrix containing estimates of the ratio of 
+        the effective sample size (ESS) to the length of the chain 
+        (that is, the reciprocal of the IACT) for each parameter in 
+        each chain.
 
     Notes
     -----

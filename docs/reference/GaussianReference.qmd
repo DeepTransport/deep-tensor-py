@@ -18,10 +18,10 @@ The density must be truncated to a bounded interval.
 
 | Name | Description |
 | --- | --- |
-| [eval_cdf](#deep_tensor.GaussianReference.eval_cdf) |  |
-| [eval_pdf](#deep_tensor.GaussianReference.eval_pdf) |  |
-| [invert_cdf](#deep_tensor.GaussianReference.invert_cdf) |  |
-| [eval_potential](#deep_tensor.GaussianReference.eval_potential) |  |
+| [eval_cdf](#deep_tensor.GaussianReference.eval_cdf) | Evaluates the CDF and PDF (i.e., the gradient of the CDF) of  |
+| [eval_pdf](#deep_tensor.GaussianReference.eval_pdf) | Evaluates the PDF and gradient of the PDF of the reference  |
+| [invert_cdf](#deep_tensor.GaussianReference.invert_cdf) | Returns the values of the reference distribution  |
+| [eval_potential](#deep_tensor.GaussianReference.eval_potential) | Evaluates the potential function (i.e., negative logarithm)  |
 | [random](#deep_tensor.GaussianReference.random) | Generates a set of random samples. |
 | [sobol](#deep_tensor.GaussianReference.sobol) | Generates a set of QMC samples. |
 
@@ -31,7 +31,24 @@ The density must be truncated to a bounded interval.
 GaussianReference.eval_cdf(rs: Tensor)
 ```
 
+Evaluates the CDF and PDF (i.e., the gradient of the CDF) of 
+the reference distribution at a set of values.
 
+#### Parameters {.doc-section .doc-section-parameters}
+
+<code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector containing samples from the reference  density.
+
+#### Returns {.doc-section .doc-section-returns}
+
+<code>[**zs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector of the same shape as `rs`, containing  the CDF of the reference density evaluated at each element  of `rs`.
+
+<code>[**dzdrs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector of the same shape as `rs`, containing  the reference density evaluated at each element of `rs`.
 
 ### eval_pdf { #deep_tensor.GaussianReference.eval_pdf }
 
@@ -39,7 +56,24 @@ GaussianReference.eval_cdf(rs: Tensor)
 GaussianReference.eval_pdf(rs: Tensor)
 ```
 
+Evaluates the PDF and gradient of the PDF of the reference 
+distribution at a set of values.
 
+#### Parameters {.doc-section .doc-section-parameters}
+
+<code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector containing samples from the reference  density.
+
+#### Returns {.doc-section .doc-section-returns}
+
+<code>[**pdfs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector of the same shape as `rs`, containing  the reference density evaluated at each element of `rs`.
+
+<code>[**grad_pdfs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector of the same shape as `rs`, containing  the gradient of the reference density evaluated at each  element of `rs`.
 
 ### invert_cdf { #deep_tensor.GaussianReference.invert_cdf }
 
@@ -47,7 +81,20 @@ GaussianReference.eval_pdf(rs: Tensor)
 GaussianReference.invert_cdf(zs: Tensor)
 ```
 
+Returns the values of the reference distribution 
+corresponding to a set of points on the CDF.
 
+#### Parameters {.doc-section .doc-section-parameters}
+
+<code>[**zs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector containing values in $[0, 1]$.
+
+#### Returns {.doc-section .doc-section-returns}
+
+<code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   A matrix or vector of the same shape as `zs`, containing  the points from the reference density corresponding to each  element of `zs`.
 
 ### eval_potential { #deep_tensor.GaussianReference.eval_potential }
 
@@ -55,7 +102,25 @@ GaussianReference.invert_cdf(zs: Tensor)
 GaussianReference.eval_potential(rs: Tensor)
 ```
 
+Evaluates the potential function (i.e., negative logarithm) 
+and the gradient of the potential function of the reference at 
+a set of points.
 
+#### Parameters {.doc-section .doc-section-parameters}
+
+<code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   An $n \times d$ matrix containing points at which to  evaluate the potential function and its gradient.
+
+#### Returns {.doc-section .doc-section-returns}
+
+<code>[**neglogrefs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   An $n$-dimensional vector containing the potential function  evaluated at each sample in `rs`.
+
+<code>[**grad_neglogrefs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
+
+:   An $n \times d$ matrix where each row contains the gradient  of the potential function evaluated at the corresponding  sample in `rs`.
 
 ### random { #deep_tensor.GaussianReference.random }
 

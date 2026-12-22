@@ -55,18 +55,18 @@ $$
 $$
 where $\rho(\cdot)$ denotes the standard Gaussian density in $d$ 
 dimensions. Then, we define a low-dimensional approximation to 
-$f_{k}(\cdot)$ as the marginalisation of $f(\cdot)$ over the 
+$f_{k}(\cdot)$ as the marginalisation of $f_{k}(\cdot)$ over the 
 $\theta_{\perp}$ component of the parameters:
 $$
     f_{k,r}(\theta_{r}) := 
-    \int_{\mathbb{R}^{d-r}} f(V_{r}\theta_{r} + V_{\perp}\theta_{\perp}) 
-        \rho_{\perp}(\theta_{\perp}) \, \mathrm{d}\theta_{\perp},
+    \int_{\mathbb{R}^{d-r}} f_{k}(V_{r}\theta_{r} + V_{\perp}\theta_{\perp}) 
+        \rho_{\perp}(\theta_{\perp}) \, \mathrm{d}\theta_{\perp}.
 $$
-We can approximate $f_{r}(\cdot)$ using a Monte Carlo sum, as
+We can approximate $f_{k,r}(\cdot)$ using a Monte Carlo sum, as
 $$ 
     f_{k,r}(\theta_{r}) \approx 
     f_{k,r}^{M}(\theta_{r}) := 
-    \frac{1}{M}\sum_{i=1}^{M} f(V_{r}\theta_{r} + V_{\perp}\theta_{\perp}^{(i)}), \qquad
+    \frac{1}{M}\sum_{i=1}^{M} f_{k}(V_{r}\theta_{r} + V_{\perp}\theta_{\perp}^{(i)}), \qquad
         \{\theta_{\perp}^{(i)}\}_{i=1}^{M} \sim \rho_{\perp}(\cdot),
 $$
 where $\rho_{\perp}(\cdot)$ denotes the standard Gaussian density 

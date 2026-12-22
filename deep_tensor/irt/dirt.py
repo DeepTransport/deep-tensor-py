@@ -871,8 +871,9 @@ class DIRT():
     ) -> Tuple[Tensor, Tensor]:
         r"""Evaluates the conditional inverse Rosenblatt transport.
 
-        Returns the conditional inverse Rosenblatt transport evaluated
-        at a set of samples in the approximation domain. 
+        Returns the conditional inverse Rosenblatt transport, given a 
+        set of realisations of $Y$ from the approximation domain, 
+        evaluated at a set of samples from the reference domain.
         
         Parameters
         ----------
@@ -1004,9 +1005,9 @@ class DIRT():
             pullback function evaluated at each element in `rs`; that 
             is, $-\log(\mathcal{T}^{\sharp}f(r))$.
         neglogfxs:
-            An $n$-dimensional vector containing the potential of the 
-            target function evaluated at each element in `rs`, pushed 
-            forward under the IRT; that is, $-\log(f(\mathcal{T}(r)))$.
+            An $n$-dimensional vector containing the potential function 
+            associated with $f(\cdot)$ evaluated at each element of 
+            `xs`; that is, $-\log(f(\mathcal{T}(r)))$.
         
         """
         rs = rs.to(**self._factory_kwargs)
@@ -1067,9 +1068,9 @@ class DIRT():
             pullback function evaluated at each element in `rs`; that 
             is, $-\log(\mathcal{T}^{\sharp}f(r \mid y))$.
         neglogfxs:
-            An $n$-dimensional vector containing the potential of the 
-            target function evaluated at each element in `rs`, pushed 
-            forward under the IRT; that is, $-\log(f(\mathcal{T}(r) \mid y))$.
+            An $n$-dimensional vector containing the potential function 
+            associated with $f(\cdot \mid y)$ evaluated at each element 
+            of `xs`; that is, $-\log(f(\mathcal{T}(r) \mid y))$.
         
         """
         ys = ys.to(**self._factory_kwargs)

@@ -129,7 +129,7 @@ class LagrangeP(Piecewise):
      
     Within a given element, we choose a set of interpolation points, 
     $\{x_{j}\}_{j=0}^{n}$, which consist of the endpoints of the 
-    element and the roots of the Jacobi polynomial of degree $n-3$ 
+    element and the roots of the Jacobi polynomial of degree $n-1$ 
     (mapped into the domain of the element). Then, a given function can 
     be approximated (within the element) as
     $$

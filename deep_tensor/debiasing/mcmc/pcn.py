@@ -21,7 +21,12 @@ class pCNKernel(Kernel):
     dirt:
         A previously-constructed DIRT object.
     ys:
-        TODO: finish this.
+        A matrix containing a fixed realisation of the conditioning 
+        variables, $Y$, with dimensions $1 \times k$. If specified, the 
+        sampler targets the conditional density of $X \mid Y$ (and 
+        `potential` should return the potential of this conditional 
+        density, evaluated at an $n \times (d-k)$ matrix of samples). 
+        If not specified, the sampler targets the joint density.
     subset:
         If the samples contain a subset of the variables, (*i.e.,* 
         $k < d$), whether they correspond to the first $k$ variables 

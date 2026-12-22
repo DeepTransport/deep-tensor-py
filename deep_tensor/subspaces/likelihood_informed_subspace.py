@@ -26,7 +26,7 @@ class LikelihoodInformedSubspace(Subspace):
     remaining $d - r$ directions the reference density is left
     unchanged. Unlike a `FixedSubspace`, however, the subspace is
     computed adaptively, using gradients of the target function, prior
-    to the construction of each layer [@Cui2022b, @Zahm2022].
+    to the construction of each layer [@Cui2022b; @Zahm2022].
 
     Parameters
     ----------
