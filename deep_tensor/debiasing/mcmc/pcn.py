@@ -102,7 +102,7 @@ class pCNKernel(Kernel):
         mus = self._b * rs
         neglogproposals = (
             0.5 * self._dim * math.log(2.0*math.pi)
-            + self._dim * self._a
+            + self._dim * math.log(self._a)
             + (1.0 / (2.0*self._a**2)) * (rs_prop - mus).square().sum(dim=1)
         )
         return neglogproposals
