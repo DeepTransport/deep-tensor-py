@@ -19,43 +19,109 @@ UPDATE_METHODS_LIS = ("rebuild", "augment")
 
 
 class LikelihoodInformedSubspace(Subspace):
-    r"""A likelihood-informed subspace.
+    r"""Constructs a likelihood-informed subspace for each DIRT layer.
+
+    As with a `FixedSubspace`, each layer of the DIRT is constructed by
+    approximating a function of $r \ll d$ variables, and in the
+    remaining $d - r$ directions the reference density is left
+    unchanged. Unlike a `FixedSubspace`, however, the subspace is
+    computed adaptively, using gradients of the target function, prior
+    to the construction of each layer [@Cui2022b, @Zahm2022].
 
     Parameters
     ----------
     dim:
-        The dimension of the (full) target random variable.
+        The dimension, $d$, of the (full) target random variable.
     num_comp:
-        The number of samples from the complement subspace to use when 
-        evaluating the profile function.
+        The number of samples, $M$, of the complement coordinates used
+        to evaluate the profile function (see the Notes of
+        `FixedSubspace`). If `num_comp=0`, the complement coordinates
+        are set to zero (the mean of the reference density), and each
+        evaluation of the profile function needs a single evaluation of
+        the target function. Otherwise, each evaluation needs $M$
+        evaluations of the target function.
     fixed_comp:
-        Whether to fix the samples from the complement subspace.
+        Whether to use the same $M$ complement samples every time the
+        profile function is evaluated during the construction of a
+        given layer (`True`), or to draw new samples at every
+        evaluation (`False`). If `True`, a new set of samples is drawn
+        each time the subspace is updated.
     update_method:
-        How to update the subspace. This can be `'rebuild'` (construct 
-        a new subspace from scratch at each DIRT layer), or `'augment'` 
-        (retain the previously-constructed subspace at each DIRT layer, 
-        and potentially add new components).
+        How to update the subspace prior to the construction of each
+        layer. This can be `'rebuild'` (compute a new subspace from
+        scratch) or `'augment'` (retain the current subspace and add
+        new directions from its orthogonal complement). If
+        `update_method='augment'`, the dimension of the subspace never
+        decreases from one layer to the next.
     num_samples_gram:
-        The number of samples to use to construct a Monte Carlo 
-        estimate of the Gram matrix.
+        The number of samples, $N$, used to construct an importance
+        sampling estimate of the Gram matrix (see Notes). Each update
+        of the subspace requires $N$ evaluations of the target function
+        and its gradient.
     eps:
-        The tolerance, $\epsilon$, used to select the dimension of the 
-        subspace. The dimension of the subspace is the smallest $r$ 
-        such that 
-        $$
-            \frac{1}{2}\left(\sum_{k=r+1}^{d}\lambda_{k}\right)^{1/2} 
-                \leq \epsilon,
-        $$
-        where $\{\lambda_{k}\}_{k=1}^{d}$ denote the eigenvalues of the 
-        current Gram matrix ordered from largest to smallest.
+        The tolerance, $\epsilon$, used to select the dimension of the
+        subspace (see Notes).
     initial_basis:
-        A set of basis vectors to initialise the subspace with. Note 
-        that this is only supported if `update_method='augment'`.
+        A $d \times r_{0}$ matrix with orthonormal columns used to
+        initialise the subspace. Note that this is only supported if
+        `update_method='augment'`.
 
     Notes
     -----
-    The subspace is stored on the device, and with the dtype, of the 
-    DIRT object it is used to construct.
+    We use the notation introduced in the Notes of `FixedSubspace`.
+    Given the $k$th ratio function, $\pi_{k}(\cdot)$, we define
+    $$
+        f_{k}(\cdot) := \pi_{k}(\cdot) / \rho(\cdot),
+    $$
+    which plays the role of a likelihood function relative to the
+    reference density. To identify the directions in which
+    $\pi_{k}(\cdot)$ differs most from $\rho(\cdot)$, we consider the
+    Gram matrix
+    $$
+        H_{k} := \int_{\mathbb{R}^{d}}
+            \nabla \log f_{k}(\theta) \, \nabla \log f_{k}(\theta)^{\top}
+            \, \pi_{k}(\theta) \, \mathrm{d}\theta,
+    $$
+    where $\pi_{k}(\cdot)$ is taken to be normalised. The columns of 
+    $V_{r}$ are defined as the $r$ dominant eigendirections of $H_{k}$.
+
+    We estimate $H_{k}$ using self-normalised importance sampling, with
+    the reference density as the biasing density:
+    $$
+        H_{k} \approx \sum_{j=1}^{N} w_{j} \,
+            \nabla \log f_{k}(\theta^{(j)}) \,
+            \nabla \log f_{k}(\theta^{(j)})^{\top},
+        \qquad
+        w_{j} := \frac{f_{k}(\theta^{(j)})}{\sum_{l=1}^{N} f_{k}(\theta^{(l)})},
+        \,
+        \{\theta^{(j)}\}_{j=1}^{N} \sim \rho(\cdot).
+    $$
+    Let $\lambda_{1} \geq \lambda_{2} \geq \cdots \geq \lambda_{d}
+    \geq 0$ denote the eigenvalues of the estimate of $H_{k}$. The
+    dimension of the subspace is chosen as the smallest $r$ such that
+    $$
+        \frac{1}{2}\left(\sum_{i=r+1}^{d}\lambda_{i}\right)^{1/2}
+            \leq \epsilon.
+    $$
+    This criterion is motivated by the results of @Zahm2022, which
+    bound the error of the resulting low-dimensional approximation in
+    terms of the sum of the trailing eigenvalues of $H_{k}$.
+    Irrespective of $\epsilon$, the subspace always has a dimension of
+    at least $2$.
+
+    If `update_method='rebuild'`, the columns of $V_{r}$ are the
+    leading $r$ eigenvectors of the estimate of $H_{k}$. If
+    `update_method='augment'`, the current basis is retained, and is
+    augmented with the leading eigenvectors of
+    $V_{\perp}V_{\perp}^{\top}H_{k}V_{\perp}V_{\perp}^{\top}$ (that is,
+    the Gram matrix restricted to the current complement subspace). In
+    this case, the criterion above is applied to the eigenvalues of
+    the restricted Gram matrix.
+
+    Note that a `LikelihoodInformedSubspace` requires the use of a
+    Gaussian reference density and a target function that provides
+    gradients (*i.e.,* a `TargetFunc` constructed with
+    `grad_neglogfx`).
 
     """
 
@@ -114,18 +180,15 @@ class LikelihoodInformedSubspace(Subspace):
         eigenvalues of the Gram matrix.
         """
         energies = torch.cumsum(eigvals.abs(), dim=0)
-        dim_comp = torch.sum(0.5 * torch.sqrt(energies) < self._eps)
+        dim_comp = torch.sum(0.5 * torch.sqrt(energies) <= self._eps)
         dim_red = self._dim - dim_comp
         return int(dim_red)
     
     def _build_gram(self, grad_neglogliks: Tensor, weights: Tensor) -> Tensor:
         """Computes an importance sampling estimate of the Gram matrix."""
         grad_neglogliks = torch.nan_to_num(grad_neglogliks)
-        ws = weights[None, None, :]
-        gs_0 = grad_neglogliks.T[:, None, :]
-        gs_1 = grad_neglogliks.T[None, :, :]
-        gram = (ws * gs_0 * gs_1).sum(dim=2)
-        return gram
+        H = (weights[:, None] * grad_neglogliks).T @ grad_neglogliks
+        return H
 
     def _update_basis_augment(self, eigvals: Tensor, eigvecs: Tensor) -> None:
         """Augments the existing basis with a new set of (orthogonal) 
@@ -220,21 +283,28 @@ class LikelihoodInformedSubspace(Subspace):
             return eval_neglogratio(xs_red)
         
         num_red = xs_red.shape[0]
-        num_comp = self._xs_comp.shape[0]
         if self._fixed_comp:
+            vs_comp = self._vs_comp.expand(num_red, -1, -1)
             xs_comp = self._xs_comp[None, :, :]
         else: 
             xs_comp = self._generate_xs_comp(self._num_comp * num_red)
+            vs_comp = self._eval_comp2coef(xs_comp)
             xs_comp = xs_comp.reshape(num_red, self._num_comp, self._dim)
+            vs_comp = vs_comp.reshape(num_red, self._num_comp, self._dim_comp)
+        
         xs = xs_red[:, None, :] + xs_comp
         xs = xs.reshape(-1, self._dim_red + self._dim_comp)
-        neglogfxs = eval_neglogratio(xs)
-        neglogfxs = neglogfxs.reshape(num_red, num_comp)
-        neglogfxs_mean = (
-            - torch.logsumexp(-neglogfxs, dim=1)
-            + math.log(num_comp)
+        neglogratios = eval_neglogratio(xs)
+        neglogratios = neglogratios.reshape(num_red, self._num_comp)
+
+        # Remove component of complement density evaluated as part of ratio
+        neglogrefs_comp = 0.5 * vs_comp.square().sum(dim=-1)
+
+        neglogratios_mean = (
+            - torch.logsumexp(neglogrefs_comp-neglogratios, dim=1)
+            + math.log(self._num_comp)
         )
-        return neglogfxs_mean 
+        return neglogratios_mean 
 
     def _clone(self) -> LikelihoodInformedSubspace:
         subspace = LikelihoodInformedSubspace(

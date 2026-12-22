@@ -10,6 +10,7 @@ from ..references import Reference
 
 
 class Subspace(abc.ABC):
+    
     _basis_red: Tensor
     _basis_comp: Tensor
     _P_red: Tensor
