@@ -38,7 +38,7 @@ Runs the MCMC sampler.
 
 <code>[**num_warmup**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
 
-:   The number of warm-up (also referred to as burn-in) steps  to take for each chain. These corresponding states are  discarded from the results.
+:   The number of warm-up (also referred to as burn-in) steps  to take for each chain. The corresponding states are  discarded from the results.
 
 #### Returns {.doc-section .doc-section-returns}
 

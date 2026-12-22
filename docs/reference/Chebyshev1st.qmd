@@ -33,10 +33,11 @@ $$
 \begin{align}
     p_{0}(x) &= 1, \\
     p_{k}(x) &= \sqrt{2}\cos(k\arccos(x)), 
-        \qquad k = 1, 2, \dots, n.
+        \qquad k = 1, 2, \dots, n,
 \end{align}
 $$
-The polynomials are orthonormal with respect to the (normalised) 
+where $n$ denotes the maximum order of the polynomials. The 
+polynomials are orthonormal with respect to the (normalised) 
 weighting function given by
 $$
     \lambda(x) = \frac{1}{\pi\sqrt{1-x^{2}}}.

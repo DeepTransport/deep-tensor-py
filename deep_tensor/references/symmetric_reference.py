@@ -34,11 +34,11 @@ class SymmetricReference(Reference, abc.ABC):
         Returns
         -------
         zs:
-            A vector or matrix of the same dimension as us, containing 
+            A vector or matrix of the same shape as `us`, containing 
             the CDF of the unit reference distribution evaluated at 
             each element of us.
         dzdus:
-            A vector or matrix of the same dimension as us, containing 
+            A vector or matrix of the same shape as `us`, containing 
             the PDF of the unit reference distribution evaluated at 
             each element of us.
         
@@ -60,11 +60,11 @@ class SymmetricReference(Reference, abc.ABC):
         Returns
         -------
         ps:
-            A vector or matrix of the same dimension as us, containing 
+            A vector or matrix of the same shape as `us`, containing 
             the PDF of the unit reference distribution evaluated at 
             each element of us.
         dpdus:
-            A vector or matrix of the same dimension as us, containing 
+            A vector or matrix of the same shape as `us`, containing 
             the gradient of the PDF of the unit reference distribution 
             evaluated at each element of us.
         
@@ -85,7 +85,7 @@ class SymmetricReference(Reference, abc.ABC):
         Returns
         -------
         us:
-            A matrix or vector of the same dimension as zs, containing 
+            A matrix or vector of the same shape as `zs`, containing 
             the inverse of the CDF of the unit reference distribution 
             evaluated at each element of zs.
         

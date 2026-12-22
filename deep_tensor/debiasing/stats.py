@@ -54,8 +54,8 @@ def estimate_iact(xs: Tensor) -> Tensor:
     Parameters
     ----------
     xs:
-        A `num_steps` $\times$ `num_params` matrix containing the simulated Markov 
-        chain.
+        A `num_steps` $\times$ `num_params` matrix containing the 
+        simulated Markov chain.
 
     Returns
     -------

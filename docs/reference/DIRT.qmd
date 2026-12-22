@@ -140,7 +140,7 @@ Evaluates the potential function.
 
 Returns the joint potential function, or the marginal potential 
 function for the first $k$ variables or the last $k$ variables,
-corresponding to the pullback of the reference measure under a 
+corresponding to the pullback of the reference density under a 
 given number of layers of the DIRT.
 
 #### Parameters {.doc-section .doc-section-parameters}
@@ -151,7 +151,7 @@ given number of layers of the DIRT.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -220,7 +220,7 @@ Evaluates the density function.
 
 Returns the joint density function, or the marginal density 
 function for the first $k$ variables or the last $k$ variables,
-corresponding to the pullback of the reference measure under 
+corresponding to the pullback of the reference density under 
 a given number of layers of the DIRT.
 
 #### Parameters {.doc-section .doc-section-parameters}
@@ -231,7 +231,7 @@ a given number of layers of the DIRT.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -263,7 +263,7 @@ Evaluates the deep Rosenblatt transport.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -299,7 +299,7 @@ Evaluates the deep inverse Rosenblatt transport.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -392,7 +392,7 @@ and $f(\cdot)$ denotes an arbitrary density function.
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -496,7 +496,7 @@ $$J_{ij} = \frac{\partial r_{i}}{\partial x_{j}}.$$
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -506,7 +506,7 @@ $$J_{ij} = \frac{\partial r_{i}}{\partial x_{j}}.$$
 
 <code>[**rs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   An $n \times k$ tensor, containing the corresponding  samples after applying the Rosenblatt transport.
+:   An $n \times k$ matrix containing the corresponding samples  after applying the Rosenblatt transport.
 
 <code>[**drdxs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
@@ -540,7 +540,7 @@ $$J_{ij} = \frac{\partial x_{i}}{\partial r_{j}}.$$
 
 <code>[**subset**]{.parameter-name} [:]{.parameter-annotation-sep} [str \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   If the samples contain a subset of the variables, (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
+:   If the samples contain a subset of the variables (*i.e.,*  $k < d$), whether they correspond to the first $k$  variables (`subset='first'`) or the last $k$ variables  (`subset='last'`). If not specified, `subset='first'` is  used.
 
 <code>[**num_layers**]{.parameter-name} [:]{.parameter-annotation-sep} [int \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 

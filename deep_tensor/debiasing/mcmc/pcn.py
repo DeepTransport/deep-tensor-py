@@ -25,7 +25,7 @@ class pCNKernel(Kernel):
         logarithm of the (possibly unnormalised) conditional density of 
         $X \mid Y$.
     dirt:
-        A previously-constructed DIRT object.
+        A previously constructed DIRT object.
     ys:
         A matrix containing a fixed realisation of the conditioning 
         variables, $Y$, with dimensions $1 \times k$. If specified, the 
@@ -34,7 +34,7 @@ class pCNKernel(Kernel):
         density, evaluated at an $n \times (d-k)$ matrix of samples). 
         If not specified, the sampler targets the joint density.
     subset:
-        If the samples contain a subset of the variables, (*i.e.,* 
+        If the samples contain a subset of the variables (*i.e.,* 
         $k < d$), whether they correspond to the first $k$ variables 
         (`subset='first'`) or the last $k$ variables (`subset='last'`).
     dt:

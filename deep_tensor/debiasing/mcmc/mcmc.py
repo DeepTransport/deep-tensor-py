@@ -153,7 +153,7 @@ class MCMC(object):
             warm-up steps).
         num_warmup: 
             The number of warm-up (also referred to as burn-in) steps 
-            to take for each chain. These corresponding states are 
+            to take for each chain. The corresponding states are 
             discarded from the results.
 
         Returns

@@ -41,11 +41,11 @@ class Reference(abc.ABC):
         Returns
         -------
         zs:
-            A matrix or vector of the same dimension as rs, containing 
+            A matrix or vector of the same shape as `rs`, containing 
             the CDF of the reference density evaluated at each element 
             of `rs`.
         dzdrs:
-            A matrix or vector of the same dimension as rs, containing 
+            A matrix or vector of the same shape as `rs`, containing 
             the reference density evaluated at each element of `rs`.
         
         """
@@ -65,11 +65,11 @@ class Reference(abc.ABC):
         Returns
         -------
         pdfs:
-            A matrix or vector of the same dimension as `rs`, 
+            A matrix or vector of the same shape as `rs`, 
             containing the reference density evaluated at each element 
             of `rs`.
         grad_pdfs:
-            A matrix or vector of the same dimension as `rs`, 
+            A matrix or vector of the same shape as `rs`, 
             containing the gradient of the reference density evaluated 
             at each element of `rs`.
         
@@ -89,7 +89,7 @@ class Reference(abc.ABC):
         Returns
         -------
         rs:
-            A matrix or vector of the same dimension as `zs`, containing 
+            A matrix or vector of the same shape as `zs`, containing 
             the points from the reference density corresponding to each 
             element of `zs`.
         
@@ -105,8 +105,8 @@ class Reference(abc.ABC):
         Parameters
         ----------
         rs:
-            An $n \times d$ matrix containing points at which to evaluate the 
-            potential function and its gradient.
+            An $n \times d$ matrix containing points at which to 
+            evaluate the potential function and its gradient.
 
         Returns
         -------

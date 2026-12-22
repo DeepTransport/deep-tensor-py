@@ -31,9 +31,10 @@ The (normalised) Chebyshev polynomials of the second kind, defined
 on $(-1, 1)$, are given by [@Boyd2001]
 $$
     p_{k}(x) = \frac{\sin((k+1)\arccos(x))}{\sin{(\arccos(x))}}, 
-        \qquad k = 0, 1, \dots, n.
+        \qquad k = 0, 1, \dots, n,
 $$
-The polynomials are orthonormal with respect to the (normalised) 
+where $n$ denotes the maximum order of the polynomials. The 
+polynomials are orthonormal with respect to the (normalised) 
 weighting function given by
 $$
     \lambda(x) = \frac{2\sqrt{1-x^{2}}}{\pi}.

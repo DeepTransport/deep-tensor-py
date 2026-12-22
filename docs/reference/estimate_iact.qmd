@@ -13,7 +13,7 @@ Estimates are constructed using the monotone sequence estimator of
 
 <code>[**xs**]{.parameter-name} [:]{.parameter-annotation-sep} [Tensor]{.parameter-annotation}</code>
 
-:   A `num_steps` $\times$ `num_params` matrix containing the simulated Markov  chain.
+:   A `num_steps` $\times$ `num_params` matrix containing the  simulated Markov chain.
 
 ## Returns {.doc-section .doc-section-returns}
 

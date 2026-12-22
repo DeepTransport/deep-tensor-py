@@ -10,7 +10,7 @@ An extended functional tensor train, defined on $[-1, 1]^{d}$.
 
 <code>[**basis**]{.parameter-name} [:]{.parameter-annotation-sep} [Basis1D]{.parameter-annotation}</code>
 
-:   The basis function used for each dimension of the FTT.
+:   The basis function used for each dimension of the EFTT.
 
 <code>[**tt**]{.parameter-name} [:]{.parameter-annotation-sep} [TT]{.parameter-annotation}</code>
 
@@ -20,15 +20,15 @@ An extended functional tensor train, defined on $[-1, 1]^{d}$.
 
 :   A set of tuning parameters used during the construction of the  EFTT.
 
-## Notes {.doc-section .doc-section-notes}
-
-The EFTT uses the same device and dtype as `basis`.
-
 ## Attributes {.doc-section .doc-section-attributes}
 
 <code>[**num_eval**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
 
 :   The number of function evaluations required to construct the  EFTT.
+
+## Notes {.doc-section .doc-section-notes}
+
+The EFTT uses the same device and dtype as `basis`.
 
 ## Methods
 
@@ -61,7 +61,7 @@ Constructs an EFTT approximation to a target function.
 
 <code>[**reference**]{.parameter-name} [:]{.parameter-annotation-sep} [Reference \| None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
-:   The reference measure. If provided, this will be used to  generate the samples to build the fibre matrix bases and  generate the initial index sets for the underlying TT.  Otherwise, the samples will be drawn uniformly.
+:   The reference density. If provided, this will be used to  generate the samples to build the fibre matrix bases and  generate the initial index sets for the underlying TT.  Otherwise, the samples will be drawn uniformly.
 
 ### eval { #deep_tensor.EFTT.eval }
 

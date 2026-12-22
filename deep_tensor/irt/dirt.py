@@ -791,7 +791,7 @@ class DIRT():
             An $n \times k$ matrix of samples from the approximation 
             domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 
@@ -839,7 +839,7 @@ class DIRT():
             An $n \times k$ matrix containing samples from the 
             reference domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 
@@ -1002,7 +1002,7 @@ class DIRT():
             An $n \times k$ matrix containing a set of samples from the 
             reference domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 
@@ -1110,7 +1110,7 @@ class DIRT():
         
         Returns the joint potential function, or the marginal potential 
         function for the first $k$ variables or the last $k$ variables,
-        corresponding to the pullback of the reference measure under a 
+        corresponding to the pullback of the reference density under a 
         given number of layers of the DIRT.
         
         Parameters
@@ -1119,7 +1119,7 @@ class DIRT():
             An $n \times k$ matrix containing a set of samples from the 
             approximation domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 
@@ -1150,7 +1150,7 @@ class DIRT():
         
         Returns the joint density function, or the marginal density 
         function for the first $k$ variables or the last $k$ variables,
-        corresponding to the pullback of the reference measure under 
+        corresponding to the pullback of the reference density under 
         a given number of layers of the DIRT.
         
         Parameters
@@ -1159,7 +1159,7 @@ class DIRT():
             An $n \times k$ matrix containing a set of samples from the 
             approximation domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 
@@ -1287,7 +1287,7 @@ class DIRT():
             An $n \times k$ matrix containing a set of samples from the 
             approximation domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 
@@ -1300,8 +1300,8 @@ class DIRT():
         Returns
         -------
         rs:
-            An $n \times k$ tensor, containing the corresponding 
-            samples after applying the Rosenblatt transport.
+            An $n \times k$ matrix containing the corresponding samples 
+            after applying the Rosenblatt transport.
         drdxs:
             A $k \times n \times k$ tensor, where element $ijl$ 
             contains element $il$ of the Jacobian for the $j$th sample 
@@ -1346,7 +1346,7 @@ class DIRT():
             An $n \times k$ matrix containing a set of samples from the 
             reference domain.
         subset: 
-            If the samples contain a subset of the variables, (*i.e.,* 
+            If the samples contain a subset of the variables (*i.e.,* 
             $k < d$), whether they correspond to the first $k$ 
             variables (`subset='first'`) or the last $k$ variables 
             (`subset='last'`). If not specified, `subset='first'` is 

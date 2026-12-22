@@ -34,7 +34,7 @@ class Fourier(Spectral):
     where $k = 1, 2, \dots, \tfrac{n}{2}-1$. 
     
     The basis functions are orthonormal with respect to the 
-    (normalised) weight function given by
+    (normalised) weighting function given by
     $$
         \lambda(x) = \frac{1}{2}.
     $$

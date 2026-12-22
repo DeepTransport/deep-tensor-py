@@ -150,11 +150,11 @@ class TT():
         ----------
         target_func:
             A function that takes an $n \times d$ matrix with rows 
-            containing samples from the tensor product grid, and 
+            containing samples from the tensor-product grid, and 
             returns an $n$-dimensional vector containing the values of 
             the target function evaluated at each sample.
         grid:
-            The tensor product grid used to construct the TT. The TT 
+            The tensor-product grid used to construct the TT. The TT 
             has the same device and dtype as the points of the grid.
 
         """

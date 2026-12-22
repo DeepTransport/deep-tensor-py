@@ -29,7 +29,8 @@ class Legendre(Recurr):
         (k+1)\hat{p}_{k+1}(x) = (2k+1)x\hat{p}_{k}(x) - k\hat{p}_{k-1}(x), 
             \qquad k = 1, 2, \dots, n-1,
     $$ 
-    where $\hat{p}_{0}(x) = 1, \hat{p}_{1}(x) = x$. The corresponding 
+    where $n$ denotes the maximum order of the polynomials, 
+    $\hat{p}_{0}(x) = 1$ and $\hat{p}_{1}(x) = x$. The corresponding 
     normalised polynomials are given by
     $$
         p_{k}(x) := \sqrt{2k+1}\hat{p}_{k}(x), 
